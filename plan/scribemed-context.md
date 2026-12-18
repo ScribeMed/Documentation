@@ -109,7 +109,15 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 5. **Comparacion con conversacion de ChatGPT** sobre instalacion de skills
 6. **Sesion de grilling (4 rondas, 24 decisiones)** sobre la arquitectura del proyecto
 7. **Plan completo creado** en `.opencode\plan\scribemed-project-plan.md`
-8. **Este documento de contexto** creado
+8. **Documento de contexto creado** en `.opencode\plan\scribemed-context.md`
+9. **SPRINT 1 COMPLETADO** (18/12/2026):
+   - 3 repos clonados en `C:\Users\USUARIO\ScribeMed\` (Documentation, BackEnd, FrontEnd)
+   - Git configurado globalmente (alejandro202312510 / u202312510@upc.edu.pe), ramas main + develop en los 3 repos
+   - **Documentation**: README, GLOSSARY.md, 4 ADRs, plan/ (2 docs) - push a main + develop
+   - **BackEnd**: FastAPI completo (auth JWT con roles, pacientes, consultas, historias), modelos SQLAlchemy (User, Patient, Consulta, Historia con JSONB), docker-compose con PostgreSQL 16, .env.example, 3 unit tests (pytest) - push a develop (commits f683b8d, 4500077)
+   - **FrontEnd**: Angular 22.3 generado, AuthService (login/register JWT), authGuard, LoginComponent, RegisterComponent, DashboardComponent, rutas con lazy loading - push a develop (commit fe79923)
+   - **Flujo E2E verificado**: register -> login -> crear paciente -> crear consulta -> crear historia (todo OK contra PostgreSQL real en Docker)
+   - Correcciones aplicadas: `init_db()` via lifespan de FastAPI, `.gitignore` excluia `models/` (renombrado a `ai_models/`), paquete `python-jose` (no `jose`)
 
 ---
 
@@ -120,6 +128,17 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 - RAM: 32 GB
 - CPU: Ryzen 7 / Intel i7
 - SO: Windows (PowerShell), usuario `C:\Users\USUARIO`
+
+### Software
+- Python: **3.10.2** usado para el BackEnd (venv en `BackEnd\.venv`; hay 3.15 instalada pero sin wheels de pydantic)
+- Node.js: **v24.15.0**, npm 11.12.1
+- Docker Desktop: `C:\Users\USUARIO\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe` (NO en Program Files; iniciar manualmente si el daemon no corre)
+- PostgreSQL 16 corre en contenedor Docker `scribemed-db` (usuario/pass: postgres/postgres, db: scribemed, puerto 5432)
+
+### Servicios en marcha (al finalizar Sprint 1)
+- API FastAPI: `http://localhost:8000` (Swagger: `/api/v1/docs`) — uvicorn en background
+- Angular: `http://localhost:4200` — ng serve en background
+- PostgreSQL: contenedor Docker `scribemed-db`
 
 ### Ollama / Modelos
 - Variable de entorno `OLLAMA_MODELS=S:\OllamaModels` (modelos en disco S:)
@@ -133,24 +152,32 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 - Tesis: `C:\Users\USUARIO\OneDrive\Escritorio\TDP\TI_Jave_Alejandro_Espinoza_Kevin.docx`
 - Texto extraido de la tesis: `C:\Users\USUARIO\.local\share\opencode\shell\c68a783a73d6e40531e9a94240b95498d6fba007\sh_28a909fa4001Ys6G2yKbSTgia1.out`
 - Plan del proyecto: `C:\Users\USUARIO\.opencode\plan\scribemed-project-plan.md`
-- Este documento: `C:\Users\USUARIO\.opencode\plan\scribemed-context.md`
+- Este documento: `C:\Users\USUARIO\.opencode\plan\scribemed-context.md` (copia versionada en `ScribeMed\Documentation\plan\`)
 - Skills instaladas: `C:\Users\USUARIO\.opencode\skill\`
+- Proyectos: `C:\Users\USUARIO\ScribeMed\{FrontEnd,BackEnd,Documentation}`
 
 ### Repositorios GitHub
-- Los 3 repos de github.com/ScribeMed estan **vacia** (sin commits) - verificado el 18/12/2026
-- Todavia NO se han clonado localmente
+- Los 3 repos de github.com/ScribeMed ya tienen commits en `develop` (Sprint 1) y `main`/`develop` en Documentation
 
 ---
 
 ## 6. Trabajo Pendiente (proximos pasos)
 
-1. Clonar los 3 repos de ScribeMed localmente
-2. Crear estructura de carpetas del BackEnd (api/, ai/, models/, core/, tests/, scripts/, docker/)
-3. Inicializar proyecto Angular en FrontEnd
-4. Configurar docker-compose con PostgreSQL
-5. Crear GLOSSARY.md y ADRs en Documentation
-6. Ejecutar Sprint 1 (setup + auth JWT + modelos SQLAlchemy)
-7. Nota: al salir de modo plan, considerar copiar este documento y el plan al repo Documentation
+### Sprint 1: COMPLETADO (18/12/2026)
+Ver seccion 4. Pendiente solo: commit de este documento actualizado en Documentation.
+
+### Sprint 2 (proximo): Grabacion Audio + Whisper.cpp
+1. MediaRecorder en Angular (componente de grabacion, pausa/reanudacion)
+2. Endpoint POST /api/audio en FastAPI
+3. Instalar faster-whisper + modelo small (descargar a `ai_models/`)
+4. Endpoint POST /api/transcribir
+5. UI de grabacion con indicador de estado
+
+### Siguientes sprints
+- Sprint 3: MedSpacy (NER) + pipeline
+- Sprint 4: Qwen2.5 + RAG (ChromaDB) + generacion FHIR
+- Sprint 5: Frontend Angular completo
+- Sprint 6: PDF (ReportLab) + Google Drive + tests E2E + guias de usuario
 
 ---
 
