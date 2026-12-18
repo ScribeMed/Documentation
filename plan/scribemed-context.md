@@ -118,16 +118,23 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
    - **FrontEnd**: Angular 22.3 generado, AuthService (login/register JWT), authGuard, LoginComponent, RegisterComponent, DashboardComponent, rutas con lazy loading - push a develop (commit fe79923)
    - **Flujo E2E verificado**: register -> login -> crear paciente -> crear consulta -> crear historia (todo OK contra PostgreSQL real en Docker)
    - Correcciones aplicadas: `init_db()` via lifespan de FastAPI, `.gitignore` excluia `models/` (renombrado a `ai_models/`), paquete `python-jose` (no `jose`)
+10. **SPRINT 2 COMPLETADO** (18/12/2026):
+    - **BackEnd** (commit 8babf89): faster-whisper 1.2.1 instalado, modelo `Systran/faster-whisper-small` descargado a `ai_models/whisper-small` (~466MB), endpoint `POST /api/v1/consultas/{id}/audio` (upload + transcripcion + borrado de audio temporal), modulo `ai/whisper/transcriber.py` con GPU CUDA + fallback CPU
+    - **CUDA resuelto**: faltaba cublas64_12.dll -> instalado via pip `nvidia-cublas-cu12` + `nvidia-cudnn-cu12`; `_setup_cuda_dll_dirs()` registra `nvidia/*/bin` con `os.add_dll_directory`
+    - **FrontEnd** (commit 72703b8): `AudioService` (MediaRecorder con pausa/reanudacion), `ConsultaService`, componente `GrabacionComponent` (flujo: paciente -> grabar -> procesar -> ver transcripcion), ruta `/grabacion` protegida, boton "Nueva consulta" en dashboard
+    - **E2E verificado**: audio WAV de prueba de 14s transcrito en **1.4s en GPU** (RTX 3070), texto casi perfecto (1 error: "ausceas" por "nauseas")
+    - **CORRECCION IMPORTANTE**: la GPU real es **RTX 3070 8GB** (no RTX 4060 como se asumio al inicio)
 
 ---
 
 ## 5. Estado del Entorno (maquina del usuario)
 
 ### Hardware
-- GPU: NVIDIA RTX 4060 (8 GB VRAM)
+- GPU: **NVIDIA GeForce RTX 3070 (8 GB VRAM)** — driver 616.64, CUDA 12 via pip (nvidia-cublas-cu12, nvidia-cudnn-cu12 en el venv)
+  - NOTA: al inicio se asumio RTX 4060, pero es RTX 3070 (misma VRAM, mas potente)
 - RAM: 32 GB
 - CPU: Ryzen 7 / Intel i7
-- SO: Windows (PowerShell), usuario `C:\Users\USUARIO`
+- SO: Windows (PowerShell 5.1, no tiene `-Form` en Invoke-RestMethod; usar .NET HttpClient para multipart)
 
 ### Software
 - Python: **3.10.2** usado para el BackEnd (venv en `BackEnd\.venv`; hay 3.15 instalada pero sin wheels de pydantic)
@@ -163,18 +170,17 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 
 ## 6. Trabajo Pendiente (proximos pasos)
 
-### Sprint 1: COMPLETADO (18/12/2026)
-Ver seccion 4. Pendiente solo: commit de este documento actualizado en Documentation.
+### Sprint 1 y 2: COMPLETADOS (18/12/2026)
+Ver seccion 4.
 
-### Sprint 2 (proximo): Grabacion Audio + Whisper.cpp
-1. MediaRecorder en Angular (componente de grabacion, pausa/reanudacion)
-2. Endpoint POST /api/audio en FastAPI
-3. Instalar faster-whisper + modelo small (descargar a `ai_models/`)
-4. Endpoint POST /api/transcribir
-5. UI de grabacion con indicador de estado
+### Sprint 3 (proximo): MedSpacy (NER) + Pipeline
+1. Instalar spaCy + medspacy + modelo en español (puede requerir adaptación: medspacy es inglés)
+2. Endpoint POST /api/v1/consultas/{id}/entidades
+3. Pipeline secuencial Whisper -> NER
+4. Resaltado de entidades en la UI de transcripcion
+5. Manejo de errores (0 entidades)
 
 ### Siguientes sprints
-- Sprint 3: MedSpacy (NER) + pipeline
 - Sprint 4: Qwen2.5 + RAG (ChromaDB) + generacion FHIR
 - Sprint 5: Frontend Angular completo
 - Sprint 6: PDF (ReportLab) + Google Drive + tests E2E + guias de usuario
