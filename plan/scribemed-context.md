@@ -39,7 +39,7 @@ Todas las decisiones fueron tomadas por el usuario aceptando las recomendaciones
 | Frontend | **Angular** | Coherente con la tesis, TypeScript tipado, ReactiveForms para FHIR |
 | Backend | **Python FastAPI (unico)** | Cambio respecto a la tesis (Node.js + Python); un solo lenguaje, async nativo, mejor ecosistema IA |
 | Base de datos | **PostgreSQL + JSONB** | FHIR es JSON; integridad transaccional para historias clinicas |
-| Modelo LLM | **Qwen2.5 14B (Q4_K_M) + RAG** | Cambio respecto a la tesis (Llama 3); mejor espanol, mas parametros, cabe en RTX 4060 |
+| Modelo LLM | **Qwen2.5 14B (Q4_K_M) + RAG** | Cambio respecto a la tesis (Llama 3); mejor espanol, mas parametros, cabe en la RTX 3070 (8 GB) |
 | ASR (voz) | **Whisper.cpp (faster-whisper)** | Local/privacidad, mas rapido que Whisper original |
 | NER | **MedSpacy** | Especializado en texto clinico |
 | Vector store | **ChromaDB** | Para RAG |
@@ -124,6 +124,14 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
     - **FrontEnd** (commit 72703b8): `AudioService` (MediaRecorder con pausa/reanudacion), `ConsultaService`, componente `GrabacionComponent` (flujo: paciente -> grabar -> procesar -> ver transcripcion), ruta `/grabacion` protegida, boton "Nueva consulta" en dashboard
     - **E2E verificado**: audio WAV de prueba de 14s transcrito en **1.4s en GPU** (RTX 3070), texto casi perfecto (1 error: "ausceas" por "nauseas")
     - **CORRECCION IMPORTANTE**: la GPU real es **RTX 3070 8GB** (no RTX 4060 como se asumio al inicio)
+11. **SPRINT 3 COMPLETADO** (18/12/2026):
+    - **BackEnd** (commit bf3a725): `ai/ner/extractor.py` (pipeline spaCy `es_core_news_sm` + medspacy TargetMatcher con vocabulario medico espanol: sintomas, condiciones, medicamentos, alergias, secciones), endpoint `GET /api/v1/consultas/{id}/entidades`, 5 tests NER nuevos (8 total en verde)
+    - **Dependencias criticas**: instalar `es_core_news_sm` desde PyPI trae un paquete FALSO que rompe spaCy (baja a 3.1.7 y pydantic a 1.8.2). Solucion: instalar el modelo real de Explosion (`es_core_news_sm-3.7.0` wheel de GitHub releases) y fijar `spacy==3.7.5` + `pydantic==2.10.4`
+    - **API medspacy corregida**: `SectionRule(literal=..., category=...)` (NO `label=`), `TargetRule(literal, category)` (NO posicionales invertidos), sectionizer via `add_pipe(..., config={"rules": None})` + `.add(reglas)`
+    - **Acentos**: Whisper produce "hipertensión/alérgico" con tildes -> `_variants()` indexa cada termino con y sin acentos
+    - **Filtro de ruido**: descarta entidades sin letras (p. ej. `LOC "1"` de pruebas de microfono)
+    - **FrontEnd** (commit 4716ed0): `Entity`/`EntitiesResponse` en ConsultaService, `getEntities()`, resaltado con HTML escapado (`highlightedHtml` computed), leyenda de chips por tipo, colores por categoria (naranja=sintoma, rojo=condicion, morado=medicamento, rojo oscuro=alergia, azul=seccion)
+    - **E2E verificado**: consulta 1 → 6 entidades correctas; consulta 2 (ruido "1,2,3,fir!") → 0 entidades; consulta 3 → 3 entidades
 
 ---
 
@@ -142,7 +150,7 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 - Docker Desktop: `C:\Users\USUARIO\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe` (NO en Program Files; iniciar manualmente si el daemon no corre)
 - PostgreSQL 16 corre en contenedor Docker `scribemed-db` (usuario/pass: postgres/postgres, db: scribemed, puerto 5432)
 
-### Servicios en marcha (al finalizar Sprint 1)
+### Servicios en marcha (al finalizar Sprint 3)
 - API FastAPI: `http://localhost:8000` (Swagger: `/api/v1/docs`) — uvicorn en background
 - Angular: `http://localhost:4200` — ng serve en background
 - PostgreSQL: contenedor Docker `scribemed-db`
@@ -164,26 +172,28 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 - Proyectos: `C:\Users\USUARIO\ScribeMed\{FrontEnd,BackEnd,Documentation}`
 
 ### Repositorios GitHub
-- Los 3 repos de github.com/ScribeMed ya tienen commits en `develop` (Sprint 1) y `main`/`develop` en Documentation
+- Los 3 repos de github.com/ScribeMed ya tienen commits en `develop`:
+  - **BackEnd**: f683b8d, 4500077 (Sprint 1) → 8babf89 (Sprint 2) → **bf3a725 (Sprint 3)**
+  - **FrontEnd**: fe79923 (Sprint 1) → 72703b8 (Sprint 2) → **4716ed0 (Sprint 3)**
+  - **Documentation**: 11e40d9, 1da924d, 8f2d685 (en `main` y `develop`)
 
 ---
 
 ## 6. Trabajo Pendiente (proximos pasos)
 
-### Sprint 1 y 2: COMPLETADOS (18/12/2026)
+### Sprint 1, 2 y 3: COMPLETADOS (18/12/2026)
 Ver seccion 4.
 
-### Sprint 3 (proximo): MedSpacy (NER) + Pipeline
-1. Instalar spaCy + medspacy + modelo en español (puede requerir adaptación: medspacy es inglés)
-2. Endpoint POST /api/v1/consultas/{id}/entidades
-3. Pipeline secuencial Whisper -> NER
-4. Resaltado de entidades en la UI de transcripcion
-5. Manejo de errores (0 entidades)
+### Sprint 4 (proximo): Qwen2.5 + RAG + FHIR
+1. ChromaDB + ingest de guias MINSA / ontologias (ejemplos)
+2. Servicio LLM (Ollama `qwen2.5:14b-instruct-q4_K_M` en `localhost:11434`, `OLLAMA_MODELS=S:\OllamaModels`)
+3. Endpoint `POST /api/v1/consultas/{id}/historia` (transcripcion + NER + RAG -> historia clinica JSON)
+4. Mapeo a 5 recursos FHIR (Patient, Condition, MedicationRequest, Observation, AllergyIntolerance)
+5. Prompt en espanol, validacion de salida JSON (pydantic), manejo de errores del LLM
 
 ### Siguientes sprints
-- Sprint 4: Qwen2.5 + RAG (ChromaDB) + generacion FHIR
-- Sprint 5: Frontend Angular completo
-- Sprint 6: PDF (ReportLab) + Google Drive + tests E2E + guias de usuario
+- Sprint 5: Frontend Angular completo (lista de pacientes, historias, vista de FHIR)
+- Sprint 6: PDF (ReportLab) + Google Drive + tests E2E (Playwright) + guias de usuario
 
 ---
 
