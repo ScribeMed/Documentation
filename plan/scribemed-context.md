@@ -150,6 +150,16 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
       - `pages/dashboard/` — tarjetas de accion + tabla de ultimas 8 consultas con nombre de paciente
     - **Servicios nuevos**: `PacienteService` (list/get/consultas), `ConsultaService.list()`, `ConsultaService.updateFhir()`
     - **Verificado**: 5 pacientes listados, paciente 5 con 1 consulta `estructurada`/historia_id=3, PUT FHIR -> status `revision` y persiste, 15/15 tests, build Angular OK, rutas /pacientes, /dashboard, /consultas/5 -> HTTP 200
+14. **SPRINT 6 COMPLETADO** (19/12/2026) — **PROYECTO TERMINADO**:
+    - **BackEnd** (commit cc43c2d): `ai/pdf/generator.py` (ReportLab 5.1, A4, tabla paciente + secciones + tabla resumen FHIR, Helvetica/WinAnsi para acentos), `GET /api/v1/consultas/{id}/pdf` (Content-Disposition), `ai/backup/drive.py` (Service Account, scopes drive.file, `is_configured()`), `POST /api/v1/consultas/{id}/backup` (503 con instrucciones si no configurado)
+    - **FrontEnd** (commits c951a9a, a1ef4e4): botones "Descargar PDF" y "Backup Drive" en pestaña Historia, `ConsultaService.downloadPdf()` (blob + a.click) y `backupPdf()`, fix CSS `.campo.dx p` -> `.campo p.dx` (la clase estaba en el `<p>`, el selector nunca aplicó), Playwright 1.66.1 + chromium
+    - **Tests E2E Playwright** (`e2e/scribemed.spec.ts`): **2/2 verdes en 19.9s**
+      1. Flujo completo: registro UI -> login API (form-urlencoded, OAuth2PasswordRequestForm) -> paciente+consulta API -> subida WAV TTS (campo `file`) -> transcripcion con entidades resaltadas -> generar historia -> chips FHIR -> JSON Bundle valido (>=4 entries) -> descarga PDF (%PDF- >3000 bytes) -> ficha paciente -> dashboard
+      2. Buscador de pacientes: login UI -> filtro DNI 12345678 -> 1 fila "Garcia" -> sin resultados
+    - **Tests unitarios**: **19/19** (3 health + 5 NER + 7 FHIR + 4 PDF)
+    - **Docs**: `Documentation/GUIA-USUARIO.md` (guia completa con flujo paso a paso, estados, FAQ, troubleshooting) y `Documentation/ADR-005-pipeline-ia.md`
+    - **Gotchas E2E**: login es form-urlencoded (`form:` no `data:` en Playwright); DNI unico por ejecucion (`9`+timestamp); nombre en BD sin tilde ("Garcia"); modo estricto de Playwright exige localizadores unicos; `test-results/` en .gitignore
+    - **Fixture**: `e2e/fixtures/consulta.wav` (TTS Windows Speech: "Buenos dias doctor, tengo dolor de cabeza...")
 
 ---
 
@@ -193,22 +203,26 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 
 ### Repositorios GitHub
 - Los 3 repos de github.com/ScribeMed ya tienen commits en `develop`:
-  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → **07d35b1 (S5)**
-  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → **777d7d2 (S5)**
-  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35 (en `main` y `develop`)
+  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → 07d35b1 (S5) → **cc43c2d (S6)**
+  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → 777d7d2 (S5) → c951a9a, **a1ef4e4 (S6)**
+  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35, 998a851 + commit final S6 (en `main` y `develop`)
 
 ---
 
 ## 6. Trabajo Pendiente (proximos pasos)
 
-### Sprint 1, 2, 3, 4 y 5: COMPLETADOS (18-19/12/2026)
-Ver seccion 4.
+### Sprints 1 al 6: TODOS COMPLETADOS (18-19/12/2026) ✅
+Ver seccion 4. El proyecto esta funcional de punta a punta:
+- Flujo completo E2E verificado con Playwright (2/2): registro -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> PDF
+- 19 tests unitarios + 2 E2E en verde
+- Documentacion: README, GLOSSARY, 5 ADRs, GUIA-USUARIO, plan/
 
-### Sprint 6 (ultimo): Exportacion + tests + guias
-1. PDF de la historia clinica con ReportLab (`POST /historias/{id}/pdf` o `/consultas/{id}/pdf`)
-2. Backup a Google Drive API (Service Account, solo PDFs) — `POST /historias/{id}/backup`
-3. Tests E2E con Playwright (register -> login -> grabar -> historia -> PDF)
-4. Guia de usuario y README final + ADR del pipeline IA
+### Posibles mejoras futuras (fuera del alcance de la tesis)
+- Roles/permisos completos (admin solo ve usuarios)
+- WebSocket para progreso del pipeline (hoy es polling implicito)
+- FHIR Server real (HAPI) para persistir los Bundles
+- mas guias MINSA en el corpus RAG (hoy 8 documentos)
+- Dockerizar frontend+backend (docker/ existe pero sin servicios completos)
 
 ---
 
