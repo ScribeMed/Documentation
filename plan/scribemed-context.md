@@ -141,6 +141,15 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
     - **Rendimiento LLM medido** (benchmark `scripts/bench_ctx.py`): `num_ctx=32768` -> 5.9 tok/s; `8192` -> 9.0 tok/s; `4096` -> 10.2 tok/s. Se eligio **8192** por balance velocidad/contexto. VRAM llena (7933/8192 MB) => modelo 60% CPU / 40% GPU
     - **Optimizaciones**: `keep_alive: 30m` (evita recargar 8.4 GB entre consultas), precarga en background via Thread en el lifespan de FastAPI, truncado de transcripciones a 28000 chars
     - **E2E real**: consulta 4 (grabada en navegador por el usuario) -> historia generada en **22.5 s**, Bundle con 5 tipos de recurso, RAG recupero la guia de alergias (score 0.731)
+13. **SPRINT 5 COMPLETADO** (19/12/2026):
+    - **BackEnd** (commit 07d35b1): `GET /api/v1/pacientes/{id}/consultas` (historial del paciente con `historia_id` si existe)
+    - **FrontEnd** (commit 777d7d2, 7 archivos, +1435 lineas): 3 paginas nuevas + dashboard rediseñado
+      - `pages/pacientes/` — lista con buscador (nombre, apellido, DNI) via signal + ngModel
+      - `pages/paciente-detalle/` — ficha (DHI, nacimiento, sexo, edad calculada) + tabla de consultas con badges de estado
+      - `pages/consulta-detalle/` — 3 pestanas: Transcripcion (con entidades resaltadas), Historia clinica (lectura), **JSON FHIR editable** (textarea con validacion en vivo, Guardar/Restaurar -> `PUT /historias/{id}/fhir`)
+      - `pages/dashboard/` — tarjetas de accion + tabla de ultimas 8 consultas con nombre de paciente
+    - **Servicios nuevos**: `PacienteService` (list/get/consultas), `ConsultaService.list()`, `ConsultaService.updateFhir()`
+    - **Verificado**: 5 pacientes listados, paciente 5 con 1 consulta `estructurada`/historia_id=3, PUT FHIR -> status `revision` y persiste, 15/15 tests, build Angular OK, rutas /pacientes, /dashboard, /consultas/5 -> HTTP 200
 
 ---
 
@@ -159,7 +168,7 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 - Docker Desktop: `C:\Users\USUARIO\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe` (NO en Program Files; iniciar manualmente si el daemon no corre)
 - PostgreSQL 16 corre en contenedor Docker `scribemed-db` (usuario/pass: postgres/postgres, db: scribemed, puerto 5432)
 
-### Servicios en marcha (al finalizar Sprint 4)
+### Servicios en marcha (al finalizar Sprint 5)
 - API FastAPI: `http://localhost:8000` (Swagger: `/api/v1/docs`) — uvicorn en background
 - Angular: `http://localhost:4200` — ng serve en background
 - PostgreSQL: contenedor Docker `scribemed-db`
@@ -184,29 +193,22 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 
 ### Repositorios GitHub
 - Los 3 repos de github.com/ScribeMed ya tienen commits en `develop`:
-  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → **7953c81 (S4)**
-  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → **76abd5c (S4)**
-  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a (en `main` y `develop`)
+  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → **07d35b1 (S5)**
+  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → **777d7d2 (S5)**
+  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35 (en `main` y `develop`)
 
 ---
 
 ## 6. Trabajo Pendiente (proximos pasos)
 
-### Sprint 1, 2, 3 y 4: COMPLETADOS (18-19/12/2026)
+### Sprint 1, 2, 3, 4 y 5: COMPLETADOS (18-19/12/2026)
 Ver seccion 4.
 
-### Sprint 5 (proximo): Frontend Angular completo
-1. Lista de pacientes con buscador
-2. Historial de consultas por paciente (ver transcripcion, entidades, historia)
-3. Vista detalle de historia clinica + JSON FHIR (con edicion -> `PUT /historias/{id}/fhir`)
-4. Gestion de usuarios/roles si aplica (admin)
-5. Estados de carga y errores consistentes en toda la UI
-
 ### Sprint 6 (ultimo): Exportacion + tests + guias
-1. PDF de la historia clinica con ReportLab (`POST /historias/{id}/pdf`)
-2. Backup a Google Drive API (Service Account, solo PDFs)
+1. PDF de la historia clinica con ReportLab (`POST /historias/{id}/pdf` o `/consultas/{id}/pdf`)
+2. Backup a Google Drive API (Service Account, solo PDFs) — `POST /historias/{id}/backup`
 3. Tests E2E con Playwright (register -> login -> grabar -> historia -> PDF)
-4. Guia de usuario y README final
+4. Guia de usuario y README final + ADR del pipeline IA
 
 ---
 
