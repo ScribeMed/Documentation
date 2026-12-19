@@ -132,6 +132,15 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
     - **Filtro de ruido**: descarta entidades sin letras (p. ej. `LOC "1"` de pruebas de microfono)
     - **FrontEnd** (commit 4716ed0): `Entity`/`EntitiesResponse` en ConsultaService, `getEntities()`, resaltado con HTML escapado (`highlightedHtml` computed), leyenda de chips por tipo, colores por categoria (naranja=sintoma, rojo=condicion, morado=medicamento, rojo oscuro=alergia, azul=seccion)
     - **E2E verificado**: consulta 1 → 6 entidades correctas; consulta 2 (ruido "1,2,3,fir!") → 0 entidades; consulta 3 → 3 entidades
+12. **SPRINT 4 COMPLETADO** (19/12/2026):
+    - **BackEnd** (commit 7953c81): pipeline completo `ai/pipeline/generate.py` (NER -> RAG -> Qwen2.5 -> FHIR), `ai/llm/client.py` (Ollama /api/chat, format=json, keep_alive 30m), `ai/rag/store.py` (ChromaDB persistente + `knowledge.json` con 3 ejemplos few-shot + 5 guias MINSA), `ai/fhir/mapper.py` (Bundle R4 con Patient, Condition, MedicationRequest, Observation, AllergyIntolerance)
+    - **Endpoints**: `POST /api/v1/consultas/{id}/historia` (genera y persiste), `GET /api/v1/consultas/{id}/historia` (recupera)
+    - **Migracion ligera**: columna `historias.contenido JSONB` via `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` en `init_db()` (create_all no altera tablas existentes)
+    - **FrontEnd** (commit 76abd5c): paso "Generar historia clinica" con spinner, vista de historia (motivo, sintomas, antecedentes, examen fisico, diagnostico, tratamiento, seguimiento, alergias), chips de conteo FHIR, seccion desplegable con fuentes RAG
+    - **Tests**: 15/15 en verde (3 health + 5 NER + 7 FHIR/JSON)
+    - **Rendimiento LLM medido** (benchmark `scripts/bench_ctx.py`): `num_ctx=32768` -> 5.9 tok/s; `8192` -> 9.0 tok/s; `4096` -> 10.2 tok/s. Se eligio **8192** por balance velocidad/contexto. VRAM llena (7933/8192 MB) => modelo 60% CPU / 40% GPU
+    - **Optimizaciones**: `keep_alive: 30m` (evita recargar 8.4 GB entre consultas), precarga en background via Thread en el lifespan de FastAPI, truncado de transcripciones a 28000 chars
+    - **E2E real**: consulta 4 (grabada en navegador por el usuario) -> historia generada en **22.5 s**, Bundle con 5 tipos de recurso, RAG recupero la guia de alergias (score 0.731)
 
 ---
 
@@ -150,13 +159,15 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 - Docker Desktop: `C:\Users\USUARIO\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe` (NO en Program Files; iniciar manualmente si el daemon no corre)
 - PostgreSQL 16 corre en contenedor Docker `scribemed-db` (usuario/pass: postgres/postgres, db: scribemed, puerto 5432)
 
-### Servicios en marcha (al finalizar Sprint 3)
+### Servicios en marcha (al finalizar Sprint 4)
 - API FastAPI: `http://localhost:8000` (Swagger: `/api/v1/docs`) — uvicorn en background
 - Angular: `http://localhost:4200` — ng serve en background
 - PostgreSQL: contenedor Docker `scribemed-db`
+- Ollama: `http://localhost:11434` con `qwen2.5:14b-instruct-q4_K_M` precargado (keep_alive 30m)
 
 ### Ollama / Modelos
 - Variable de entorno `OLLAMA_MODELS=S:\OllamaModels` (modelos en disco S:)
+- **OJO**: el SO exporta `OLLAMA_HOST=0.0.0.0:11434` SIN protocolo, y tiene prioridad sobre `.env`. `Settings._normalize_ollama_host()` lo corrige a `http://127.0.0.1:11434`
 - Modelos instalados:
   - **`qwen2.5:14b-instruct-q4_K_M`** (9 GB) - EL ELEGIDO para el proyecto (general, espanol)
   - `qwen2.5-coder:14b` (9 GB) - solo codigo, NO usar para el proyecto
@@ -173,27 +184,29 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 
 ### Repositorios GitHub
 - Los 3 repos de github.com/ScribeMed ya tienen commits en `develop`:
-  - **BackEnd**: f683b8d, 4500077 (Sprint 1) → 8babf89 (Sprint 2) → **bf3a725 (Sprint 3)**
-  - **FrontEnd**: fe79923 (Sprint 1) → 72703b8 (Sprint 2) → **4716ed0 (Sprint 3)**
-  - **Documentation**: 11e40d9, 1da924d, 8f2d685 (en `main` y `develop`)
+  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → **7953c81 (S4)**
+  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → **76abd5c (S4)**
+  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a (en `main` y `develop`)
 
 ---
 
 ## 6. Trabajo Pendiente (proximos pasos)
 
-### Sprint 1, 2 y 3: COMPLETADOS (18/12/2026)
+### Sprint 1, 2, 3 y 4: COMPLETADOS (18-19/12/2026)
 Ver seccion 4.
 
-### Sprint 4 (proximo): Qwen2.5 + RAG + FHIR
-1. ChromaDB + ingest de guias MINSA / ontologias (ejemplos)
-2. Servicio LLM (Ollama `qwen2.5:14b-instruct-q4_K_M` en `localhost:11434`, `OLLAMA_MODELS=S:\OllamaModels`)
-3. Endpoint `POST /api/v1/consultas/{id}/historia` (transcripcion + NER + RAG -> historia clinica JSON)
-4. Mapeo a 5 recursos FHIR (Patient, Condition, MedicationRequest, Observation, AllergyIntolerance)
-5. Prompt en espanol, validacion de salida JSON (pydantic), manejo de errores del LLM
+### Sprint 5 (proximo): Frontend Angular completo
+1. Lista de pacientes con buscador
+2. Historial de consultas por paciente (ver transcripcion, entidades, historia)
+3. Vista detalle de historia clinica + JSON FHIR (con edicion -> `PUT /historias/{id}/fhir`)
+4. Gestion de usuarios/roles si aplica (admin)
+5. Estados de carga y errores consistentes en toda la UI
 
-### Siguientes sprints
-- Sprint 5: Frontend Angular completo (lista de pacientes, historias, vista de FHIR)
-- Sprint 6: PDF (ReportLab) + Google Drive + tests E2E (Playwright) + guias de usuario
+### Sprint 6 (ultimo): Exportacion + tests + guias
+1. PDF de la historia clinica con ReportLab (`POST /historias/{id}/pdf`)
+2. Backup a Google Drive API (Service Account, solo PDFs)
+3. Tests E2E con Playwright (register -> login -> grabar -> historia -> PDF)
+4. Guia de usuario y README final
 
 ---
 
