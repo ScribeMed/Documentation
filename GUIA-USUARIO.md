@@ -49,7 +49,8 @@ Además verás la tabla **Últimas consultas** con el estado de cada una:
 ### 4.1 Crear paciente
 1. Pulsa **🎙️ Nueva consulta**
 2. Completa nombre, apellidos, DNI, fecha de nacimiento y sexo
-3. Pulsa **Continuar**
+3. **Marca la casilla de consentimiento** ☑ — da fe de que el paciente aceptó verbalmente ser grabado *(sin marcarla, el botón queda deshabilitado y no se permite capturar audio)*
+4. Pulsa **Iniciar grabación**
 
 ### 4.2 Grabar audio
 1. Pulsa **▶ Iniciar** y describe el motivo de consulta, síntomas, antecedentes, medicamentos y alergias
@@ -69,6 +70,7 @@ Además verás la tabla **Últimas consultas** con el estado de cada una:
 1. Entra a **Panel → Pacientes → paciente → consulta**
 2. Pestaña **🔗 JSON FHIR**: verás el Bundle completo y **editable**
 3. Si lo editas, pulsa **💾 Guardar** (validación de JSON en vivo) o **Restaurar** para volver al original
+4. Con **⬇ Descargar .json** guardas el Bundle FHIR como archivo (ej. para cargarlo en otro sistema clínico)
 
 ### 4.5 Descargar PDF o hacer backup
 En la pestaña **🩺 Historia clínica**:
