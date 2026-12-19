@@ -160,6 +160,14 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
     - **Docs**: `Documentation/GUIA-USUARIO.md` (guia completa con flujo paso a paso, estados, FAQ, troubleshooting) y `Documentation/ADR-005-pipeline-ia.md`
     - **Gotchas E2E**: login es form-urlencoded (`form:` no `data:` en Playwright); DNI unico por ejecucion (`9`+timestamp); nombre en BD sin tilde ("Garcia"); modo estricto de Playwright exige localizadores unicos; `test-results/` en .gitignore
     - **Fixture**: `e2e/fixtures/consulta.wav` (TTS Windows Speech: "Buenos dias doctor, tengo dolor de cabeza...")
+15. **CIERRE DE BRECHAS vs TESIS — 4 quick wins** (19/12/2026):
+    - **Contraste completo tesis↔implementación**: `Documentation/MATRIZ-TRAZABILIDAD.md` (OG/OE1-OE5, 30 HU, épicas, métricas Tabla 10, exclusiones). Tras los quick wins: **53% HU pleno (16/30), 80% con parciales**
+    - **HU17 consentimiento informado** (BackEnd `626aa13` + FrontEnd `2013de9`): FormControl `consent` (`requiredTrue`) + checkbox de atestación del médico (decisión del usuario: consentimiento verbal atestiguado, tesis literal), columna `consultas.consentimiento BOOLEAN` via ALTER TABLE en `init_db()`, backend rechaza `POST /audio` con **409** *"Se requiere consentimiento del paciente para iniciar la captura de audio"*
+    - **HU23 roles reales**: `get_current_user_optional` + `/register` rechaza `role=admin` con **403** (solo admin sembrado lo crea — `SEED_ADMIN_USERNAME/PASSWORD` en .env, `_seed_admin()` en `init_db()`), `require_role(Role.medico, Role.admin)` en `POST /consultas/{id}/audio`, `POST /consultas/{id}/historia`, `PUT /historias/{id}/fhir` → enfermería solo lectura; 403 con texto exacto *"No cuenta con permisos para realizar esta acción"*
+    - **HU28**: botón **⬇ Descargar .json** en pestaña FHIR (`descargarJson()` con validación previa del JSON)
+    - **Documentación**: `ADR-006-desviaciones-arquitectonicas.md` (Node.js→FastAPI, microservicios→monolito modular, Docker parcial), `PLAN-CONTINUIDAD.md` (**entregable OE5**), GUIA-USUARIO actualizada (pasos consentimiento + descarga JSON)
+    - **Tests**: **28/28 unitarios** (`tests/unit/test_auth_roles.py` nuevos: 9 tests de roles+consentimiento) + **E2E 2/2 en 19.2s** con pasos HU17 (deshabilitado→marcar→habilitado) y HU28 (descarga .json valida)
+    - **Gotchas**: uvicorn sin `--reload` → reiniciar tras cambiar código; PowerShell rompe JSON inline hacia curl → escribirlo en archivo temporal y `--data-binary @file`; `Invoke-WebRequest -Form` no da acceso a la respuesta de error en PS 5.1 → usar curl.exe
 
 ---
 
@@ -203,22 +211,25 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 
 ### Repositorios GitHub
 - Los 3 repos de github.com/ScribeMed ya tienen commits en `develop`:
-  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → 07d35b1 (S5) → **cc43c2d (S6)**
-  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → 777d7d2 (S5) → c951a9a, **a1ef4e4 (S6)**
-  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35, 998a851 + commit final S6 (en `main` y `develop`)
+  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → 07d35b1 (S5) → cc43c2d (S6) → **626aa13 (cierre brechas HU17/HU23)**
+  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → 777d7d2 (S5) → c951a9a, a1ef4e4 (S6) → **2013de9 (HU17/HU28)**
+  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35, 998a851, 04cc9f7 (S6) → **7af779f (matriz + ADR-006 + plan continuidad; en `main` y `develop`)**
 
 ---
 
 ## 6. Trabajo Pendiente (proximos pasos)
 
-### Sprints 1 al 6: TODOS COMPLETADOS (18-19/12/2026) ✅
+### Sprints 1 al 6 + cierre de brechas: COMPLETADOS (18-19/12/2026) ✅
 Ver seccion 4. El proyecto esta funcional de punta a punta:
-- Flujo completo E2E verificado con Playwright (2/2): registro -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> PDF
-- 19 tests unitarios + 2 E2E en verde
-- Documentacion: README, GLOSSARY, 5 ADRs, GUIA-USUARIO, plan/
+- Flujo completo E2E verificado con Playwright (2/2): registro -> consentimiento -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> PDF + descarga JSON
+- 28 tests unitarios + 2 E2E en verde
+- Documentacion: README, GLOSSARY, 6 ADRs, GUIA-USUARIO, MATRIZ-TRAZABILIDAD, PLAN-CONTINUIDAD (OE5), plan/
+
+### Pendientes de la tesis (priorizados en MATRIZ-TRAZABILIDAD.md seccion 7)
+- **OE4**: metricas WER (muestra de audio) y F1 NER (anotacion manual) — unico objetivo sin cumplir
+- HU20 (validar diagnostico no vacio al guardar), HU13 (audit_log con diff), HU21 (checklist de secciones), HU29/HU24 (panel admin metricas/auditoria)
 
 ### Posibles mejoras futuras (fuera del alcance de la tesis)
-- Roles/permisos completos (admin solo ve usuarios)
 - WebSocket para progreso del pipeline (hoy es polling implicito)
 - FHIR Server real (HAPI) para persistir los Bundles
 - mas guias MINSA en el corpus RAG (hoy 8 documentos)
