@@ -116,18 +116,35 @@ Por etiqueta: MEDICATION **1.000** · ALLERGY **1.000** · CONDITION **1.000** �
 
 ---
 
-## 3. SUS (System Usability Scale)
+## 3. Señales de baja confianza (HU22)
+
+La tesis exige *"control humano sobre los resultados generados por IA antes de su consolidación"* (EP-03); HU22 materializa esa revisión con **3 señales**. Los umbrales son **heurísticos** (no calibrados con datos de consultas reales): la calibración formal —definir el umbral contra un corpus etiquetado— queda como trabajo posterior en `PLAN-CONTINUIDAD.md`.
+
+| Señal | Fuente | Umbral / regla | Exposición en la UI |
+|-------|--------|----------------|---------------------|
+| ① Confianza ASR | Promedio de `avg_logprob` de faster-whisper (columna `consultas.confianza_asr`; negativo, cercano a 0 = mejor) | banner si **< −1.0** | Pestaña Transcripción: aviso ámbar *"Confianza baja de la transcripción (ASR)"* |
+| ② Dudas del LLM | Campo `"dudas"` en la salida de Qwen2.5 (regla 6 del prompt) → `contenido.dudas` (no entra al Bundle FHIR) | lista no vacía | Pestaña Historia: *"⚠ Dudas detectadas — revisión manual"* |
+| ③ Confianza por entidad | Origen de cada entidad: reglas medspacy (`span._.target_rule`) = **alta** · NER estadístico spaCy = **baja** | `confianza == "baja"` | Chips ⚠ *"Baja confianza (revise)"* + subrayado punteado en el resaltado |
+
+**Reproducción** (desde `BackEnd/`): `.\.venv\Scripts\python.exe -m pytest tests/unit/test_hu22_senales.py -q` (7 tests)
+
+**Limitación**: sin corpus de consultas reales no es posible calibrar el umbral −1.0 ni medir la tasa real de dudas; se eligió un valor conservador dejando la decisión documentada.
+
+---
+
+## 4. SUS (System Usability Scale)
 
 **No aplica aún**: requiere encuesta a médicos reales usando la aplicación (fuera del alcance actual del desarrollo). La tesis lo contempla como medición con usuarios; queda registrado como trabajo posterior en `PLAN-CONTINUIDAD.md`.
 
 ---
 
-## 4. Resumen
+## 5. Resumen
 
 | Métrica (Tabla 10) | Fórmula | Resultado |
 |---------------------|---------|-----------|
 | WER transcripción ASR | (S+I+D)/palabras_ref | ✅ **5.3%** (12/228, 5 clips TTS) — objetivo <15% |
 | F1-score NER | 2·P·R/(P+R) | ✅ **100.0%** (31/31; primera medición 82.4% antes de ampliar vocabulario) — objetivo >85% |
 | SUS | encuesta a médicos | ❌ no aplica aún (requiere usuarios) |
-| Cumplimiento de HU | HU aceptadas/30 | ✅ **63% pleno** (19/30) · 87% con parciales |
+| Cumplimiento de HU | HU aceptadas/30 | ✅ **80% pleno** (24/30) · **97% con parciales** *(Opción C 20/12)* |
+| Señales de confianza (HU22) | heurísticas documentadas | ✅ 3 señales operativas (ASR < −1.0, dudas LLM, origen NER) — umbrales sin calibrar con datos reales |
 | Tiempo de procesamiento | suma tiempos/consultas | ✅ audio 1.4s/14s · historia 22.5s (caliente) |

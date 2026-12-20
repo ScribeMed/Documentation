@@ -186,6 +186,14 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 - Tests nuevos: `tests/unit/test_admin_hu24_hu29.py` (7) → **44/44**; E2E nuevo "panel de administracion" → **3/3**
 - Commits: BackEnd `4daa127`, FrontEnd `b12bb12`
 
+### ✅ Opcion C (20/12/2026): HU11 + HU22 + HU12 → EP-03 CERRADO
+- **HU11 edicion por campo** (BackEnd `f218f7a` + FrontEnd `9f12e31`): `PUT /historias/{id}/contenido` con whitelist `CAMPOS_EDITABLES` (motivo/sintomas/antecedentes/examen_fisico/diagnostico/tratamiento/seguimiento/alergias), 400 literal *"El campo Diagnostico no puede estar en blanco"* para obligatorios (ETIQUETAS_OBLIGATORIOS), `HistoriaClinica.model_validate` + `build_bundle` para reconstruir FHIR, `status="revision"`, desmarca la seccion editada (mapa SECCIONES_DE_CAMPO → HU21), diff HU13 en try/except; frontend: ✏️ por campo → textarea + Aplicar/Cancelar + `updateContenido()`
+- **HU22 3 senales de baja confianza**: ① `transcribe()` ahora retorna `(texto, confianza_asr)` = promedio de `segment.avg_logprob` → columna `consultas.confianza_asr` (ALTER en init_db), banner en frontend si `< -1.0`; ② SYSTEM_PROMPT regla 6 + campo `"dudas": []` → `HistoriaClinica.dudas` (solo contenido, NO va al FHIR) → banner *"Dudas detectadas — revision manual"*; ③ `extract_entities` agrega `confianza` por origen: `span._.target_rule is not None` (regla medspacy) = alta, NER estadistico spaCy = baja, SECTION = alta → chips ⚠ + subrayado punteado. Umbrales heuristicos documentados en METRICAS.md (calibracion con datos reales = pendiente)
+- **HU12 cache offline**: `confirmar()` con `err.status === 0` → `localStorage['scribemed_pendiente_{id}']` + literal *"Error de red: La historia se ha guardado localmente, intente sincronizar mas tarde"*; al confirmar bien se limpia el pendiente
+- Tests: +9 HU11 (`test_editar_contenido_hu11.py`) +7 HU22 (`test_hu22_senales.py`) → **60/60**; E2E: paso edicion HU11 (aplicar + 400 literal) + HU12 (`page.route` abort → mensaje + localStorage → unroute → reintento OK + limpieza) → **3/3 verdes**
+- Docs: MATRIZ → **24/30 = 80% pleno / 97% con parciales / 88% ponderado**, solo HU27 ❌, EP-03 ✅; METRICAS.md seccion 3 (senales de confianza)
+- Gotchas: `build_bundle` espera `birth_date` como `date` (no str); columna nueva requiere reiniciar uvicorn para que `init_db()` aplique el ALTER (los tests no corren lifespan); con el prompt de `dudas` el E2E sube de 26s a ~2.9m
+
 ---
 
 ## 5. Estado del Entorno (maquina del usuario)
@@ -228,25 +236,26 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 
 ### Repositorios GitHub
 - Los 3 repos de github.com/ScribeMed ya tienen commits en `develop`:
-  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → 07d35b1 (S5) → cc43c2d (S6) → 626aa13 (HU17/HU23) → a5eeffd (HU20/HU21/HU13 + scripts metricas) → 26b4dc6 (vocabulario NER + gold F1) → **4daa127 (HU24 + HU29 + prompt HU20 + seed_admin)**
-  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → 777d7d2 (S5) → c951a9a, a1ef4e4 (S6) → 2013de9 (HU17/HU28) → 58e4f52 (HU20/HU21/HU13 + quitar welcome) → **b12bb12 (panel /admin + E2E admin)**
-  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35, 998a851, 04cc9f7 (S6) → 7af779f (matriz + ADR-006 + plan continuidad) → fdf9ed8 (METRICAS.md + matriz 19/30) → **(pendiente: matriz 21/30 + contexto HU24/HU29)**
+  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → 07d35b1 (S5) → cc43c2d (S6) → 626aa13 (HU17/HU23) → a5eeffd (HU20/HU21/HU13 + scripts metricas) → 26b4dc6 (vocabulario NER + gold F1) → 4daa127 (HU24 + HU29 + prompt HU20 + seed_admin) → **f218f7a (HU11 + HU22)**
+  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → 777d7d2 (S5) → c951a9a, a1ef4e4 (S6) → 2013de9 (HU17/HU28) → 58e4f52 (HU20/HU21/HU13 + quitar welcome) → b12bb12 (panel /admin + E2E admin) → **9f12e31 (HU11 + HU12 + HU22)**
+  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35, 998a851, 04cc9f7 (S6) → 7af779f (matriz + ADR-006 + plan continuidad) → fdf9ed8 (METRICAS.md + matriz 19/30) → 09345af (matriz 21/30 + contexto HU24/HU29) → **(pendiente: matriz 24/30 + contexto Opcion C)
 
 ---
 
 ## 6. Trabajo Pendiente (proximos pasos)
 
-### Sprints 1 al 6 + cierre de brechas + validacion clinica: COMPLETADOS (18-20/12/2026) ✅
+### Sprints 1 al 6 + cierre de brechas + validacion clinica + Opcion C: COMPLETADOS (18-20/12/2026) ✅
 Ver seccion 4. El proyecto esta funcional de punta a punta:
-- Flujo completo E2E verificado con Playwright (3/3): registro -> consentimiento -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> **confirmar (HU20/21)** -> PDF + descarga JSON + **panel admin (HU24/HU29)** + buscador pacientes
-- **44 tests unitarios** + 3 E2E en verde
-- Documentacion: README, GLOSSARY, 6 ADRs, GUIA-USUARIO, MATRIZ-TRAZABILIDAD, **METRICAS.md (WER 5.3%)**, PLAN-CONTINUIDAD (OE5), plan/
-- Cumplimiento HU: **70% pleno (21/30)**, 93% con parciales, 82% ponderado
+- Flujo completo E2E verificado con Playwright (3/3): registro -> consentimiento -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> **edicion por campo (HU11)** -> **confirmar (HU20/21)** con **cache offline (HU12)** -> PDF + descarga JSON + **panel admin (HU24/HU29)** + buscador pacientes
+- **60 tests unitarios** + 3 E2E en verde
+- Documentacion: README, GLOSSARY, 6 ADRs, GUIA-USUARIO, MATRIZ-TRAZABILIDAD, **METRICAS.md (WER 5.3% + F1 100% + senales HU22)**, PLAN-CONTINUIDAD (OE5), plan/
+- Cumplimiento HU: **80% pleno (24/30)**, 97% con parciales, 88% ponderado; solo HU27 ❌; **EP-03 ✅**
 
 ### Pendientes de la tesis (priorizados en MATRIZ-TRAZABILIDAD.md seccion 7)
 - **OE4: CERRADO** (WER 5.3% + F1 100% en `METRICAS.md`; SUS documentado como no aplica aún — requiere médicos)
 - **HU24 + HU29: CERRADOS** (20/12/2026) — ver seccion 4 "Sprint extra"
-- Baja prioridad: HU30 backup programado, HU03, HU09, Docker completo, SUS con medicos, HU22/HU27
+- **HU11 + HU22 + HU12: CERRADOS** (20/12/2026) — ver seccion 4 "Opcion C"; **EP-03 ✅**
+- Baja prioridad: HU30 backup programado, HU03, HU08, HU09, HU25, Docker completo, SUS con medicos, HU27; calibracion de umbrales HU22 con datos reales
 
 ### Posibles mejoras futuras (fuera del alcance de la tesis)
 - WebSocket para progreso del pipeline (hoy es polling implicito)

@@ -13,7 +13,7 @@
 | **OG**: App web NLP para registro de información médica en consultas ambulatorias (Lima) | ✅ | Sistema completo: grabar → transcribir → estructurar → exportar |
 | **OE1**: Analizar técnicas, modelos y herramientas de NLP | ✅ | Benchmark de 9 modelos LLM (`scripts/bench_llm.py`, `bench_ctx.py`), ADR-005 |
 | **OE2**: Diseñar app que identifique/extraiga síntomas, diagnósticos, tratamientos | ✅ | NER medspacy (~140 términos) + LLM con prompt anti-alucinación + resaltado en UI |
-| **OE3**: Desarrollar con pruebas de concepto | ✅ | 44 tests unitarios + 3 E2E Playwright + E2E manual del pipeline completo |
+| **OE3**: Desarrollar con pruebas de concepto | ✅ | 60 tests unitarios + 3 E2E Playwright + E2E manual del pipeline completo |
 | **OE4**: Validar que extraiga y estructure correctamente (con métricas) | ✅ | **WER = 5.3%** y **F1 NER = 100%** (primera medición 82.4%) en `METRICAS.md`; SUS documentado como no aplica aún (requiere médicos) |
 | **OE5**: Elaborar plan de continuidad (soporte/mantenimiento) | ✅ | `Documentation/PLAN-CONTINUIDAD.md` (monitoreo, respaldos, incidentes, roles) |
 
@@ -36,7 +36,7 @@
 | JSON emulando **HL7/FHIR** | **Bundle FHIR R4 real** con 5 recursos validados | ✅ (supera lo pedido) |
 | Integración **OAuth 2.0 Service Account → Google Drive** | Service Account (`drive.file`), endpoint `POST /consultas/{id}/backup` | ✅ (503 si sin credenciales) |
 | **PDF** de historia clínica | ReportLab A4 (paciente + secciones + resumen FHIR) | ✅ |
-| **Edición manual** por el médico | Pestaña JSON FHIR editable con validación en vivo (Guardar/Restaurar) | ✅ |
+| **Edición manual** por el médico | ✏️ por campo en pestaña Historia (HU11) + JSON FHIR completo editable con validación en vivo (Guardar/Restaurar) | ✅ |
 | Metodología **SCRUM/Kanban** | 6 sprints (tesis: Sprint 0–3) — misma metodología, granularidad distinta | ✅ |
 | App **responsivo** | Layouts con grid/auto-fit; validado en desktop, no en móvil | ⚠️ parcial |
 
@@ -44,7 +44,7 @@
 
 ## 3. Matriz de 30 Historias de Usuario
 
-### ✅ Cumplidas (21/30)
+### ✅ Cumplidas (24/30)
 
 | HU | Requisito | Evidencia |
 |----|-----------|-----------|
@@ -69,27 +69,27 @@
 | HU26 | Historia guardada como borrador | `Historia.status`: `borrador → revision → confirmada` |
 | HU29 | Panel de **métricas de IA** para el admin | `GET /admin/metricas` (entidades por etiqueta, ediciones, tiempos, volumen) + página `/admin` con tarjetas y tiempos reales de transcripción/generación *(20/12)* |
 | HU28 | **Exportar archivo JSON/FHIR** (descarga) | Botón **⬇ Descargar .json** en pestaña FHIR (valida JSON antes de descargar; E2E verifica archivo) *(quick win 19/12)* |
+| HU11 | Edición por campo con "Aplicar" y validación "Diagnóstico no vacío" | ✏️ por campo en pestaña Historia → `PUT /historias/{id}/contenido` (whitelist, FHIR reconstruido, 400 literal *"El campo Diagnóstico no puede estar en blanco"*) + 9 tests + E2E *(20/12)* |
+| HU12 | Guardado + respaldo en caché local si falla la red | Guardado ✅ + **caché offline**: `confirmar()` con error de red guarda en `localStorage` con mensaje literal *"Error de red: La historia se ha guardado localmente, intente sincronizar más tarde"* + E2E con `route.abort()` *(20/12)* |
+| HU22 | Advertencia de información de **baja confianza** | **3 señales**: ① confianza ASR (`avg_logprob` → `consultas.confianza_asr`, banner si < -1.0) ② `"dudas"` del LLM → banner de revisión manual ③ `confianza` por origen de entidad (regla=alta, NER=baja) → chips ⚠ + 7 tests *(20/12)* |
 
-### ⚠️ Parciales (7/30)
+### ⚠️ Parciales (5/30)
 
 | HU | Requisito | Qué falta |
 |----|-----------|-----------|
 | HU03 | Aviso "No se detectó voz humana" | Transcripción vacía continúa sin mensaje específico |
 | HU08 | Timeout LLM configurable (~20s) con aviso de reintento | Timeout actual 600s (más permisivo); el aviso es genérico |
 | HU09 | Filtrado de ruido conversacional | Implementado en el prompt, **sin prueba formal** con saludos/trivialidades |
-| HU11 | Edición por campo con "Aplicar" y validación "Diagnóstico no vacío" | Edición vía JSON completo; solo valida sintaxis JSON |
-| HU12 | Guardado + respaldo en caché local si falla la red | Guardado ✅; caché offline no (decisión MediaRecorder+upload final) |
 | HU25 | Política de permanencia de archivos temporales | Borrado inmediato (más estricto), sin configuración de política |
 | HU30 | Copia de seguridad **automática programada** | Backup **manual** por consulta a Drive ✅; no hay programación ni log de ejecución |
 
-### ❌ No cumplidas (2/30)
+### ❌ No cumplidas (1/30)
 
 | HU | Requisito | Impacto |
 |----|-----------|---------|
-| HU22 | Advertencia de información de **baja confianza** | Medio — requiere calibración |
 | HU27 | Recuperación de registros no sincronizados (offline) | Bajo — decisión de arquitectura registrada |
 
-**Cumplimiento HU** (métrica de la tesis): **70%** pleno (21/30) · **93%** incluyendo parciales · **82%** ponderado. *(Quick wins 19/12: de 43%/77%/60% → 53%/80%/67%; validación clínica + auditoría → 63%/87%/75%; auditoría de accesos + panel admin 20/12 → 70%/93%/82%.)*
+**Cumplimiento HU** (métrica de la tesis): **80%** pleno (24/30) · **97%** incluyendo parciales · **88%** ponderado. *(Quick wins 19/12: de 43%/77%/60% → 53%/80%/67%; validación clínica + auditoría → 63%/87%/75%; auditoría de accesos + panel admin 20/12 → 70%/93%/82%; Opción C HU11+HU22+HU12 20/12 → 80%/97%/88%.)*
 
 ---
 
@@ -99,7 +99,7 @@
 |-------|--------|
 | EP-01 Captura y gestión de la interacción (voz) | ✅ (HU01–05, HU16, HU18) |
 | EP-02 Procesamiento y estructuración IA | ✅ (HU06–10) |
-| EP-03 Interfaz de validación y gestión clínica | ⚠️ (HU11–12 parcial, **HU13/20/21 ✅** *(19/12)*, HU22 ❌) |
+| EP-03 Interfaz de validación y gestión clínica | ✅ (**HU11 edición por campo**, **HU12 caché offline**, **HU22 3 señales de baja confianza** — HU13/20/21 ✅ *(19/12)*; todo cerrado 20/12) |
 | EP-04 Reportabilidad y mejora continua | ✅ (PDF ✅, **WER 5.3% ✅**, **F1 100% ✅**, **panel de métricas admin HU29 ✅** — ver `METRICAS.md`) |
 | EP-05 Seguridad, privacidad y administración | ✅ (JWT+roles+borrado ✅, auditoría de ediciones HU13 ✅, **auditoría de accesos HU24 ✅**, backup manual; HU30 programado pendiente) |
 
@@ -112,7 +112,7 @@
 | Métrica | Fórmula tesis | Estado |
 |---------|---------------|--------|
 | Cumplimiento del cronograma | actividades a tiempo / total | ⚠️ Hitos originales oct–dic; ejecución real 18–19/12 |
-| Cumplimiento de HU | HU aceptadas / 30 | ✅ **70% pleno / 93% con parciales** *(auditoría de accesos + panel admin 20/12)* |
+| Cumplimiento de HU | HU aceptadas / 30 | ✅ **80% pleno / 97% con parciales** *(Opción C HU11+HU22+HU12 20/12)* |
 | WER transcripción ASR | sust+ins+del / palabras | ✅ **5.3%** (12/228, 5 clips TTS Sabina es-MX, `scripts/wer/`) — objetivo <15% |
 | F1-score NER | 2·P·R/(P+R) | ✅ **100.0%** (31/31; 82.4% antes de ampliar vocabulario) — objetivo >85% |
 | Completitud del registro | campos completos / obligatorios | ✅ cualitativo (8/8 campos típicamente poblados) |
@@ -153,5 +153,10 @@
 - ~~HU29 panel de métricas IA~~ — **hecho** (`GET /admin/metricas` + página `/admin` con guard de rol + columnas de tiempo real en consultas/historias + 3 tests)
 - ~~E2E panel admin~~ — **hecho** (3.er test Playwright: métricas + accesos + redirección de no-admins)
 
+### ✅ Cerrados el 20/12/2026 (Opción C: HU11 + HU22 + HU12 → EP-03 ✅)
+- ~~HU11 edición por campo~~ — **hecho** (`PUT /historias/{id}/contenido` con whitelist + obligatorios con 400 literal + FHIR reconstruido + desmarca sección HU21 + diff HU13 + ✏️ con Aplicar/Cancelar + 9 tests + E2E)
+- ~~HU22 señales de baja confianza~~ — **hecho** (① `confianza_asr` con banner < -1.0 ② campo `dudas` del LLM con banner de revisión ③ `confianza` por origen de entidad con chips ⚠ + 7 tests)
+- ~~HU12 caché offline~~ — **hecho** (`confirmar()` con error de red → `localStorage` + mensaje literal de sincronización; E2E con `route.abort()` verifica guardado y limpieza)
+
 ### 🟢 Baja prioridad
-1. HU30 backup programado (cron en API) · HU03 aviso de voz · HU09 prueba formal de filtrado · Docker completo · HU27/HU22 (complejos o fuera de alcance) · SUS con médicos reales
+1. HU30 backup programado (cron en API) · HU03 aviso de voz · HU09 prueba formal de filtrado · Docker completo · HU27 (recuperación offline) · SUS con médicos reales
