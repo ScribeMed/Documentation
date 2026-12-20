@@ -238,7 +238,7 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 - Los 3 repos de github.com/ScribeMed ya tienen commits en `develop`:
   - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → 07d35b1 (S5) → cc43c2d (S6) → 626aa13 (HU17/HU23) → a5eeffd (HU20/HU21/HU13 + scripts metricas) → 26b4dc6 (vocabulario NER + gold F1) → 4daa127 (HU24 + HU29 + prompt HU20 + seed_admin) → **f218f7a (HU11 + HU22)**
   - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → 777d7d2 (S5) → c951a9a, a1ef4e4 (S6) → 2013de9 (HU17/HU28) → 58e4f52 (HU20/HU21/HU13 + quitar welcome) → b12bb12 (panel /admin + E2E admin) → **9f12e31 (HU11 + HU12 + HU22)**
-  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35, 998a851, 04cc9f7 (S6) → 7af779f (matriz + ADR-006 + plan continuidad) → fdf9ed8 (METRICAS.md + matriz 19/30) → 09345af (matriz 21/30 + contexto HU24/HU29) → **(pendiente: matriz 24/30 + contexto Opcion C)
+  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35, 998a851, 04cc9f7 (S6) → 7af779f (matriz + ADR-006 + plan continuidad) → fdf9ed8 (METRICAS.md + matriz 19/30) → 09345af (matriz 21/30 + contexto HU24/HU29) → **f987cf2 (matriz 24/30 + METRICAS senales HU22 + contexto Opcion C)**
 
 ---
 
