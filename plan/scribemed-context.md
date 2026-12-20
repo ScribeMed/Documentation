@@ -174,8 +174,17 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
     - **Quitar welcome de Angular** (FrontEnd): `app.html` = solo `<router-outlet/>`, `app.ts` sin `signal title`; budget anyComponentStyle 4kB→6kB
     - **OE4 WER = 5.3%** (BackEnd `scripts/wer/`): `referencias.txt` (5 textos, 228 palabras) + `make_clips.ps1` (TTS Windows Sabina es-MX, rates 0/-1/+1/-2/+2) + `measure_wer.py` (Levenshtein con el modulo productivo `transcriber.py`, normalizacion sin tildes) → 12/228 = **5.3%**; resultados en `Documentation/METRICAS.md`
     - **OE4 F1 NER — CERRADO = 100.0%**: `scripts/ner/` con `corpus.json` (8 textos), `annotate.py` (pre-carga predicciones, comandos `--add/--remove/--check`), `measure_f1.py` (span estricto, micro+macro). **Primera medicion: F1 = 82.4%** (P=100%, R=70%, 9 FN de vocabulario). El usuario reviso el gold (31 entidades) → ampliacion de vocabulario en `extractor.py` (+8 SYMPTOM, +3 CONDITION) → **F1 final = 100.0%** (31/31). Ambos numeros documentados en `METRICAS.md` con la limitacion de haber iterado sobre el mismo corpus
-    - **Tests**: **37/37 unitarios** (5 `test_confirmar_historia.py` + 4 `test_audit_hu13.py` nuevos) + **E2E 2/2** (37.3s) con pasos 6a (regenera si el LLM deja `tratamiento` vacio — paso nuevo, el LLM a veces lo devuelve vacio), 6b (flujo de confirmacion) y verificacion del historial
-    - **Gotchas**: `{1,+3}` no es formato valido en PowerShell `-f` (usar `{1,3}`); `<details>` colapsado → el contenido existe en DOM pero `toBeVisible` falla hasta hacer clic en el summary; el LLM (temp 0.2) a veces devuelve `tratamiento: ""` → el E2E reintenta la generacion hasta 4 veces; PowerShell parsea `python -c "..."` con comillas anidadas → escribir script en archivo temporal
+    - **Tests**: **44/44 unitarios** + **E2E 3/3** (22.9s): flujo completo, panel admin (HU24/HU29) y buscador de pacientes
+    - **Gotchas**: `{1,+3}` no es formato valido en PowerShell `-f` (usar `{1,3}`); `<details>` colapsado → el contenido existe en DOM pero `toBeVisible` falla hasta hacer clic en el summary; el LLM (temp 0.2) a veces devuelve `tratamiento: []` → el prompt ahora exige los 3 campos HU20 nunca vacios + el E2E reintenta hasta 8 veces; PowerShell parsea `python -c "..."` con comillas anidadas → escribir script en archivo temporal; Ollama se cuelga si la GPU esta saturada (juegos/usar 7.8/8 GB VRAM) → reiniciar `S:\Ollama\ollama.exe` y verificar `nvidia-smi`; un juego corriendo ralentiza la generacion de 0.7s a 115s
+
+### ✅ Sprint extra (20/12/2026): HU24 + HU29
+- **HU24 auditoria de accesos**: `models/access.py` (`access_log`: user_id nullable + username texto + accion `login|login_fallido|registro`), hook `_registrar_acceso()` en `auth.py` (try/except, nunca bloquea auth), `GET /auth/access-log` solo admin (ultimos 100 desc). Frontend: tabla con badges en `/admin`
+- **HU29 panel metricas IA**: `api/routers/admin.py` `GET /admin/metricas` solo admin → `volumen` (consultas), `entidades` (NER productivo sobre ultimas 100 transcripciones), `ediciones` (suma Python de `campos_editados` del audit_log — el diff es objeto, `jsonb_array_length` fallaria), `tiempos` (`duracion_transcripcion_s` + `duracion_generacion_s`, poblados con `time.perf_counter()`, ALTER en `init_db()`). Frontend: pagina `/admin` con `adminGuard` (rol=admin), tarjetas + tabla de accesos; tarjeta "Administracion" en dashboard solo para admin
+- **Fix HU20 robustez**: `SYSTEM_PROMPT` de `generate.py` ahora exige `motivo_consulta`/`diagnostico`/`tratamiento` nunca vacios (antes la regla 2 invitaba a dejarlos vacios)
+- **Fix buscador**: `GET /pacientes` limit 100 → 1000 (el frontend filtra en cliente y "Maria Garcia" DNI 12345678 quedaba fuera del top-100)
+- **`scripts/seed_admin.py`**: crea `admin/admin12345` (los tests crean admins aleatorios `adm_*` y `_seed_admin` se salta)
+- Tests nuevos: `tests/unit/test_admin_hu24_hu29.py` (7) → **44/44**; E2E nuevo "panel de administracion" → **3/3**
+- Commits: BackEnd `4daa127`, FrontEnd `b12bb12`
 
 ---
 
@@ -219,9 +228,9 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 
 ### Repositorios GitHub
 - Los 3 repos de github.com/ScribeMed ya tienen commits en `develop`:
-  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → 07d35b1 (S5) → cc43c2d (S6) → 626aa13 (HU17/HU23) → a5eeffd (HU20/HU21/HU13 + scripts metricas) → **26b4dc6 (vocabulario NER + gold F1)**
-  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → 777d7d2 (S5) → c951a9a, a1ef4e4 (S6) → 2013de9 (HU17/HU28) → **58e4f52 (HU20/HU21/HU13 + quitar welcome)**
-  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35, 998a851, 04cc9f7 (S6) → 7af779f (matriz + ADR-006 + plan continuidad) → **fdf9ed8 (METRICAS.md + matriz 19/30)**
+  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → 07d35b1 (S5) → cc43c2d (S6) → 626aa13 (HU17/HU23) → a5eeffd (HU20/HU21/HU13 + scripts metricas) → 26b4dc6 (vocabulario NER + gold F1) → **4daa127 (HU24 + HU29 + prompt HU20 + seed_admin)**
+  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → 777d7d2 (S5) → c951a9a, a1ef4e4 (S6) → 2013de9 (HU17/HU28) → 58e4f52 (HU20/HU21/HU13 + quitar welcome) → **b12bb12 (panel /admin + E2E admin)**
+  - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35, 998a851, 04cc9f7 (S6) → 7af779f (matriz + ADR-006 + plan continuidad) → fdf9ed8 (METRICAS.md + matriz 19/30) → **(pendiente: matriz 21/30 + contexto HU24/HU29)**
 
 ---
 
@@ -229,15 +238,15 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 
 ### Sprints 1 al 6 + cierre de brechas + validacion clinica: COMPLETADOS (18-20/12/2026) ✅
 Ver seccion 4. El proyecto esta funcional de punta a punta:
-- Flujo completo E2E verificado con Playwright (2/2): registro -> consentimiento -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> **confirmar (HU20/21)** -> PDF + descarga JSON
-- **37 tests unitarios** + 2 E2E en verde
+- Flujo completo E2E verificado con Playwright (3/3): registro -> consentimiento -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> **confirmar (HU20/21)** -> PDF + descarga JSON + **panel admin (HU24/HU29)** + buscador pacientes
+- **44 tests unitarios** + 3 E2E en verde
 - Documentacion: README, GLOSSARY, 6 ADRs, GUIA-USUARIO, MATRIZ-TRAZABILIDAD, **METRICAS.md (WER 5.3%)**, PLAN-CONTINUIDAD (OE5), plan/
-- Cumplimiento HU: **63% pleno (19/30)**, 87% con parciales, 75% ponderado
+- Cumplimiento HU: **70% pleno (21/30)**, 93% con parciales, 82% ponderado
 
 ### Pendientes de la tesis (priorizados en MATRIZ-TRAZABILIDAD.md seccion 7)
 - **OE4: CERRADO** (WER 5.3% + F1 100% en `METRICAS.md`; SUS documentado como no aplica aún — requiere médicos)
-- HU29/HU24 (panel admin metricas/auditoria de accesos) — opcionales, ~medio dia
-- Baja prioridad: HU30 backup programado, HU03, HU09, Docker completo, SUS con medicos
+- **HU24 + HU29: CERRADOS** (20/12/2026) — ver seccion 4 "Sprint extra"
+- Baja prioridad: HU30 backup programado, HU03, HU09, Docker completo, SUS con medicos, HU22/HU27
 
 ### Posibles mejoras futuras (fuera del alcance de la tesis)
 - WebSocket para progreso del pipeline (hoy es polling implicito)

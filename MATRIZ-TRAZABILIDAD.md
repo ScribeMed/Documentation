@@ -13,7 +13,7 @@
 | **OG**: App web NLP para registro de información médica en consultas ambulatorias (Lima) | ✅ | Sistema completo: grabar → transcribir → estructurar → exportar |
 | **OE1**: Analizar técnicas, modelos y herramientas de NLP | ✅ | Benchmark de 9 modelos LLM (`scripts/bench_llm.py`, `bench_ctx.py`), ADR-005 |
 | **OE2**: Diseñar app que identifique/extraiga síntomas, diagnósticos, tratamientos | ✅ | NER medspacy (~140 términos) + LLM con prompt anti-alucinación + resaltado en UI |
-| **OE3**: Desarrollar con pruebas de concepto | ✅ | 37 tests unitarios + 2 E2E Playwright + E2E manual del pipeline completo |
+| **OE3**: Desarrollar con pruebas de concepto | ✅ | 44 tests unitarios + 3 E2E Playwright + E2E manual del pipeline completo |
 | **OE4**: Validar que extraiga y estructure correctamente (con métricas) | ✅ | **WER = 5.3%** y **F1 NER = 100%** (primera medición 82.4%) en `METRICAS.md`; SUS documentado como no aplica aún (requiere médicos) |
 | **OE5**: Elaborar plan de continuidad (soporte/mantenimiento) | ✅ | `Documentation/PLAN-CONTINUIDAD.md` (monitoreo, respaldos, incidentes, roles) |
 
@@ -44,7 +44,7 @@
 
 ## 3. Matriz de 30 Historias de Usuario
 
-### ✅ Cumplidas (19/30)
+### ✅ Cumplidas (21/30)
 
 | HU | Requisito | Evidencia |
 |----|-----------|-----------|
@@ -65,7 +65,9 @@
 | HU13 | Log de auditoría con **diff** de ediciones del médico | Tabla `audit_log` + diff campo a campo en `PUT /fhir` (tolerante a fallos) + historial "🕘 Historial de cambios" *(19/12)* |
 | HU20 | Bloquear guardado con campos obligatorios vacíos | Botón **"Guardar y Confirmar"** valida motivo/diagnóstico/tratamiento → *"Campos pendientes: ..." (server + cliente)* *(19/12)* |
 | HU21 | Marcar cada sección como revisada antes de guardar | Checkboxes **Anamnesis · Diagnóstico · Tratamiento** + *"Debe revisar todas las secciones antes de guardar"* *(19/12)* |
+| HU24 | Módulo de auditoría de accesos (usuario/fecha/acción) | Tabla `access_log` (login, login fallido, registro) + `GET /auth/access-log` (solo admin) + tabla en el panel *(20/12)* |
 | HU26 | Historia guardada como borrador | `Historia.status`: `borrador → revision → confirmada` |
+| HU29 | Panel de **métricas de IA** para el admin | `GET /admin/metricas` (entidades por etiqueta, ediciones, tiempos, volumen) + página `/admin` con tarjetas y tiempos reales de transcripción/generación *(20/12)* |
 | HU28 | **Exportar archivo JSON/FHIR** (descarga) | Botón **⬇ Descargar .json** en pestaña FHIR (valida JSON antes de descargar; E2E verifica archivo) *(quick win 19/12)* |
 
 ### ⚠️ Parciales (7/30)
@@ -80,16 +82,14 @@
 | HU25 | Política de permanencia de archivos temporales | Borrado inmediato (más estricto), sin configuración de política |
 | HU30 | Copia de seguridad **automática programada** | Backup **manual** por consulta a Drive ✅; no hay programación ni log de ejecución |
 
-### ❌ No cumplidas (4/30)
+### ❌ No cumplidas (2/30)
 
 | HU | Requisito | Impacto |
 |----|-----------|---------|
 | HU22 | Advertencia de información de **baja confianza** | Medio — requiere calibración |
-| HU24 | Módulo de auditoría de accesos (usuario/fecha/acción) | Medio |
 | HU27 | Recuperación de registros no sincronizados (offline) | Bajo — decisión de arquitectura registrada |
-| HU29 | Panel de **métricas de IA** para el admin (entidades, ediciones, tiempos) | Medio |
 
-**Cumplimiento HU** (métrica de la tesis): **63%** pleno (19/30) · **87%** incluyendo parciales · **75%** ponderado. *(Quick wins 19/12: de 43%/77%/60% → 53%/80%/67%; validación clínica + auditoría: → 63%/87%/75%.)*
+**Cumplimiento HU** (métrica de la tesis): **70%** pleno (21/30) · **93%** incluyendo parciales · **82%** ponderado. *(Quick wins 19/12: de 43%/77%/60% → 53%/80%/67%; validación clínica + auditoría → 63%/87%/75%; auditoría de accesos + panel admin 20/12 → 70%/93%/82%.)*
 
 ---
 
@@ -100,8 +100,8 @@
 | EP-01 Captura y gestión de la interacción (voz) | ✅ (HU01–05, HU16, HU18) |
 | EP-02 Procesamiento y estructuración IA | ✅ (HU06–10) |
 | EP-03 Interfaz de validación y gestión clínica | ⚠️ (HU11–12 parcial, **HU13/20/21 ✅** *(19/12)*, HU22 ❌) |
-| EP-04 Reportabilidad y mejora continua | ✅ (PDF ✅, **WER 5.3% ✅**, **F1 100% ✅** — ver `METRICAS.md`) |
-| EP-05 Seguridad, privacidad y administración | ⚠️ (JWT+roles+borrado ✅, auditoría de ediciones ✅, accesos HU24 ❌, backup manual) |
+| EP-04 Reportabilidad y mejora continua | ✅ (PDF ✅, **WER 5.3% ✅**, **F1 100% ✅**, **panel de métricas admin HU29 ✅** — ver `METRICAS.md`) |
+| EP-05 Seguridad, privacidad y administración | ✅ (JWT+roles+borrado ✅, auditoría de ediciones HU13 ✅, **auditoría de accesos HU24 ✅**, backup manual; HU30 programado pendiente) |
 
 **Exclusiones — todas respetadas**: sin diagnóstico automático (la historia es borrador con disclaimer de validación profesional), sin app nativa móvil, sin hardware especializado.
 
@@ -112,7 +112,7 @@
 | Métrica | Fórmula tesis | Estado |
 |---------|---------------|--------|
 | Cumplimiento del cronograma | actividades a tiempo / total | ⚠️ Hitos originales oct–dic; ejecución real 18–19/12 |
-| Cumplimiento de HU | HU aceptadas / 30 | ⚠️ **63% pleno / 87% con parciales** *(validación clínica + auditoría 19/12)* |
+| Cumplimiento de HU | HU aceptadas / 30 | ✅ **70% pleno / 93% con parciales** *(auditoría de accesos + panel admin 20/12)* |
 | WER transcripción ASR | sust+ins+del / palabras | ✅ **5.3%** (12/228, 5 clips TTS Sabina es-MX, `scripts/wer/`) — objetivo <15% |
 | F1-score NER | 2·P·R/(P+R) | ✅ **100.0%** (31/31; 82.4% antes de ampliar vocabulario) — objetivo >85% |
 | Completitud del registro | campos completos / obligatorios | ✅ cualitativo (8/8 campos típicamente poblados) |
@@ -148,8 +148,10 @@
 - ~~F1 NER OE4~~ — **hecho** = **100%** (gold revisado con el usuario: 31 entidades; primera medición 82.4% → ampliación de vocabulario en `extractor.py`) → **OE4 ✅**
 - ~~Quitar welcome de Angular~~ — **hecho** (`app.html` = solo `<router-outlet/>`, build limpio)
 
-### 🟡 Medios (fortalecen EP-03/EP-04)
-1. **HU29/HU24**: panel admin de métricas + log de accesos — *medio día*
+### ✅ Cerrados el 20/12/2026 (auditoría de accesos + panel admin)
+- ~~HU24 auditoría de accesos~~ — **hecho** (tabla `access_log` + registro login/fallido/registro + `GET /auth/access-log` solo admin + tabla en panel + 4 tests)
+- ~~HU29 panel de métricas IA~~ — **hecho** (`GET /admin/metricas` + página `/admin` con guard de rol + columnas de tiempo real en consultas/historias + 3 tests)
+- ~~E2E panel admin~~ — **hecho** (3.er test Playwright: métricas + accesos + redirección de no-admins)
 
 ### 🟢 Baja prioridad
-2. HU30 backup programado (cron en API) · HU03 aviso de voz · HU09 prueba formal de filtrado · Docker completo · HU27/HU22 (complejos o fuera de alcance) · SUS con médicos reales
+1. HU30 backup programado (cron en API) · HU03 aviso de voz · HU09 prueba formal de filtrado · Docker completo · HU27/HU22 (complejos o fuera de alcance) · SUS con médicos reales
