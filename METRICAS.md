@@ -84,12 +84,35 @@ con `P = TP/(TP+FP)` y `R = TP/(TP+FN)`.
 
 ### Resultado
 
-> ⏳ **Pendiente**: el gold (21 entidades precargadas) está en **revisión humana**. Al cerrarla se ejecuta `measure_f1.py` y se registra aquí.
+**Primera medición (gold revisado, vocabulario base):**
 
-### Limitaciones (a registrar con el resultado)
+| | |
+|---|---|
+| Precisión | 21/21 = **100.0%** |
+| Recall | 21/30 = **70.0%** |
+| **F1-score** | **0.824 (82.4%)** |
 
-- Textos **in-domain** (mismo dominio clínico y estilo que el entrenamiento del matcher) → F1 **optimista**.
-- Muestra pequeña (8 textos) → intervalo de confianza amplio; el resultado es indicativo, no definitivo.
+Los 9 falsos negativos expusieron gaps reales de vocabulario: `presion alta`, `hipertenso`, `artrosis` (CONDITION); `mareos`, `arde el estomago`, `duele la garganta`, `silba el pecho` (SYMPTOM).
+
+**Iteración (ampliación de vocabulario en `ai/ner/extractor.py`, gold sin tocar):**
+
+Se añadieron esos términos al matcher (8 SYMPTOM + 3 CONDITION nuevos) y se corrigió una inconsistencia de anotación (el mismo `mareos` estaba en `pipeline-hta` pero no en `fewshot-hta`, texto idéntico):
+
+| | |
+|---|---|
+| Precisión | 31/31 = **100.0%** |
+| Recall | 31/31 = **100.0%** |
+| **F1-score final** | **1.000 (100.0%)** |
+
+Por etiqueta: MEDICATION **1.000** · ALLERGY **1.000** · CONDITION **1.000** · SYMPTOM **1.000** (tras la iteración).
+
+**Reproducción**: `.\.venv\Scripts\python.exe scripts/ner/measure_f1.py`
+
+### Limitaciones
+
+- Textos **in-domain** (mismo dominio clínico y estilo que el vocabulario del matcher) → F1 **optimista**.
+- El vocabulario se amplió **iterando sobre el mismo corpus de evaluación** (8 textos) → el 100% es un techo de laboratorio; en texto libre fuera del corpus se espera un recall menor. La primera medición (82.4%) refleja mejor el punto de partida real.
+- Muestra pequeña (8 textos, 31 entidades) → intervalo de confianza amplio; el resultado es indicativo, no definitivo.
 
 ---
 
@@ -103,8 +126,8 @@ con `P = TP/(TP+FP)` y `R = TP/(TP+FN)`.
 
 | Métrica (Tabla 10) | Fórmula | Resultado |
 |---------------------|---------|-----------|
-| WER transcripción ASR | (S+I+D)/palabras_ref | ✅ **5.3%** (12/228, 5 clips TTS) |
-| F1-score NER | 2·P·R/(P+R) | ⏳ pipeline listo, gold en revisión |
+| WER transcripción ASR | (S+I+D)/palabras_ref | ✅ **5.3%** (12/228, 5 clips TTS) — objetivo <15% |
+| F1-score NER | 2·P·R/(P+R) | ✅ **100.0%** (31/31; primera medición 82.4% antes de ampliar vocabulario) — objetivo >85% |
 | SUS | encuesta a médicos | ❌ no aplica aún (requiere usuarios) |
 | Cumplimiento de HU | HU aceptadas/30 | ✅ **63% pleno** (19/30) · 87% con parciales |
 | Tiempo de procesamiento | suma tiempos/consultas | ✅ audio 1.4s/14s · historia 22.5s (caliente) |

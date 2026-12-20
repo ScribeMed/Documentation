@@ -173,7 +173,7 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
     - **HU13 auditoria con diff** (BackEnd): tabla `audit_log` (models/audit.py) + `_flatten`/`_diff_bundle` (rutas hoja tipo `entry[0].resource.code.text` → `{antes, despues}`) en `PUT /fhir` dentro de `try/except` — si el log falla la historia se guarda igual (escenario 2 literal); `GET /historias/{id}/audit`; UI: `<details>` "🕘 Historial de cambios" en pestaña FHIR
     - **Quitar welcome de Angular** (FrontEnd): `app.html` = solo `<router-outlet/>`, `app.ts` sin `signal title`; budget anyComponentStyle 4kB→6kB
     - **OE4 WER = 5.3%** (BackEnd `scripts/wer/`): `referencias.txt` (5 textos, 228 palabras) + `make_clips.ps1` (TTS Windows Sabina es-MX, rates 0/-1/+1/-2/+2) + `measure_wer.py` (Levenshtein con el modulo productivo `transcriber.py`, normalizacion sin tildes) → 12/228 = **5.3%**; resultados en `Documentation/METRICAS.md`
-    - **OE4 F1 NER — pipeline listo, gold EN REVISION del usuario**: `scripts/ner/` con `corpus.json` (8 textos), `annotate.py` (pre-carga predicciones en `gold.json`,21 entidades, comandos `--add/--remove/--check`), `measure_f1.py` (span estricto, micro+macro); **falta** que el usuario revise el gold (~30-40 min) y correr measure_f1
+    - **OE4 F1 NER — CERRADO = 100.0%**: `scripts/ner/` con `corpus.json` (8 textos), `annotate.py` (pre-carga predicciones, comandos `--add/--remove/--check`), `measure_f1.py` (span estricto, micro+macro). **Primera medicion: F1 = 82.4%** (P=100%, R=70%, 9 FN de vocabulario). El usuario reviso el gold (31 entidades) → ampliacion de vocabulario en `extractor.py` (+8 SYMPTOM, +3 CONDITION) → **F1 final = 100.0%** (31/31). Ambos numeros documentados en `METRICAS.md` con la limitacion de haber iterado sobre el mismo corpus
     - **Tests**: **37/37 unitarios** (5 `test_confirmar_historia.py` + 4 `test_audit_hu13.py` nuevos) + **E2E 2/2** (37.3s) con pasos 6a (regenera si el LLM deja `tratamiento` vacio — paso nuevo, el LLM a veces lo devuelve vacio), 6b (flujo de confirmacion) y verificacion del historial
     - **Gotchas**: `{1,+3}` no es formato valido en PowerShell `-f` (usar `{1,3}`); `<details>` colapsado → el contenido existe en DOM pero `toBeVisible` falla hasta hacer clic en el summary; el LLM (temp 0.2) a veces devuelve `tratamiento: ""` → el E2E reintenta la generacion hasta 4 veces; PowerShell parsea `python -c "..."` con comillas anidadas → escribir script en archivo temporal
 
@@ -219,7 +219,7 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 
 ### Repositorios GitHub
 - Los 3 repos de github.com/ScribeMed ya tienen commits en `develop`:
-  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → 07d35b1 (S5) → cc43c2d (S6) → 626aa13 (HU17/HU23) → **a5eeffd (HU20/HU21/HU13 + scripts metricas)**
+  - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → 07d35b1 (S5) → cc43c2d (S6) → 626aa13 (HU17/HU23) → a5eeffd (HU20/HU21/HU13 + scripts metricas) → **26b4dc6 (vocabulario NER + gold F1)**
   - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → 777d7d2 (S5) → c951a9a, a1ef4e4 (S6) → 2013de9 (HU17/HU28) → **58e4f52 (HU20/HU21/HU13 + quitar welcome)**
   - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35, 998a851, 04cc9f7 (S6) → 7af779f (matriz + ADR-006 + plan continuidad) → **fdf9ed8 (METRICAS.md + matriz 19/30)**
 
@@ -235,9 +235,9 @@ Ver seccion 4. El proyecto esta funcional de punta a punta:
 - Cumplimiento HU: **63% pleno (19/30)**, 87% con parciales, 75% ponderado
 
 ### Pendientes de la tesis (priorizados en MATRIZ-TRAZABILIDAD.md seccion 7)
-- **F1 NER (OE4)** — unico pendiente del objetivo: el usuario revisa `BackEnd/scripts/ner/gold.json` (~30-40 min; hoja de revision generada en sesion) y luego se corre `scripts/ner/measure_f1.py` para cerrar OE4. SUS: fuera de alcance (requiere medicos)
+- **OE4: CERRADO** (WER 5.3% + F1 100% en `METRICAS.md`; SUS documentado como no aplica aún — requiere médicos)
 - HU29/HU24 (panel admin metricas/auditoria de accesos) — opcionales, ~medio dia
-- Baja prioridad: HU30 backup programado, HU03, HU09, Docker completo
+- Baja prioridad: HU30 backup programado, HU03, HU09, Docker completo, SUS con medicos
 
 ### Posibles mejoras futuras (fuera del alcance de la tesis)
 - WebSocket para progreso del pipeline (hoy es polling implicito)

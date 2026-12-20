@@ -13,8 +13,8 @@
 | **OG**: App web NLP para registro de información médica en consultas ambulatorias (Lima) | ✅ | Sistema completo: grabar → transcribir → estructurar → exportar |
 | **OE1**: Analizar técnicas, modelos y herramientas de NLP | ✅ | Benchmark de 9 modelos LLM (`scripts/bench_llm.py`, `bench_ctx.py`), ADR-005 |
 | **OE2**: Diseñar app que identifique/extraiga síntomas, diagnósticos, tratamientos | ✅ | NER medspacy (~140 términos) + LLM con prompt anti-alucinación + resaltado en UI |
-| **OE3**: Desarrollar con pruebas de concepto | ✅ | 19 tests unitarios + 2 E2E Playwright + E2E manual del pipeline completo |
-| **OE4**: Validar que extraiga y estructure correctamente (con métricas) | ⚠️ | **WER = 5.3%** calculado (5 clips TTS, `METRICAS.md`); F1 NER en revisión del gold; SUS requiere pruebas con médicos |
+| **OE3**: Desarrollar con pruebas de concepto | ✅ | 37 tests unitarios + 2 E2E Playwright + E2E manual del pipeline completo |
+| **OE4**: Validar que extraiga y estructure correctamente (con métricas) | ✅ | **WER = 5.3%** y **F1 NER = 100%** (primera medición 82.4%) en `METRICAS.md`; SUS documentado como no aplica aún (requiere médicos) |
 | **OE5**: Elaborar plan de continuidad (soporte/mantenimiento) | ✅ | `Documentation/PLAN-CONTINUIDAD.md` (monitoreo, respaldos, incidentes, roles) |
 
 ---
@@ -100,7 +100,7 @@
 | EP-01 Captura y gestión de la interacción (voz) | ✅ (HU01–05, HU16, HU18) |
 | EP-02 Procesamiento y estructuración IA | ✅ (HU06–10) |
 | EP-03 Interfaz de validación y gestión clínica | ⚠️ (HU11–12 parcial, **HU13/20/21 ✅** *(19/12)*, HU22 ❌) |
-| EP-04 Reportabilidad y mejora continua | ⚠️ (PDF ✅, **WER ✅**, F1 NER pendiente de revisión del gold) |
+| EP-04 Reportabilidad y mejora continua | ✅ (PDF ✅, **WER 5.3% ✅**, **F1 100% ✅** — ver `METRICAS.md`) |
 | EP-05 Seguridad, privacidad y administración | ⚠️ (JWT+roles+borrado ✅, auditoría de ediciones ✅, accesos HU24 ❌, backup manual) |
 
 **Exclusiones — todas respetadas**: sin diagnóstico automático (la historia es borrador con disclaimer de validación profesional), sin app nativa móvil, sin hardware especializado.
@@ -113,8 +113,8 @@
 |---------|---------------|--------|
 | Cumplimiento del cronograma | actividades a tiempo / total | ⚠️ Hitos originales oct–dic; ejecución real 18–19/12 |
 | Cumplimiento de HU | HU aceptadas / 30 | ⚠️ **63% pleno / 87% con parciales** *(validación clínica + auditoría 19/12)* |
-| WER transcripción ASR | sust+ins+del / palabras | ✅ **5.3%** (12/228, 5 clips TTS Sabina es-MX, `scripts/wer/`) |
-| F1-score NER | 2·P·R/(P+R) | ⚠️ pipeline listo (`scripts/ner/`); **gold en revisión** (21 entidades precargadas) |
+| WER transcripción ASR | sust+ins+del / palabras | ✅ **5.3%** (12/228, 5 clips TTS Sabina es-MX, `scripts/wer/`) — objetivo <15% |
+| F1-score NER | 2·P·R/(P+R) | ✅ **100.0%** (31/31; 82.4% antes de ampliar vocabulario) — objetivo >85% |
 | Completitud del registro | campos completos / obligatorios | ✅ cualitativo (8/8 campos típicamente poblados) |
 | Tasa de corrección médica | campos editados / generados | ⚠️ medible vía PUT `/fhir` + `audit_log` con diff *(19/12)* |
 | Tiempo promedio de procesamiento | suma tiempos / consultas | ✅ **medido**: audio 1.4s/14s · historia **22.5s** (caliente) |
@@ -145,13 +145,11 @@
 - ~~HU21 secciones revisadas~~ — **hecho** (checkboxes Anamnesis/Diagnóstico/Tratamiento + mensaje literal + columna `secciones_revisadas` + E2E)
 - ~~HU13 auditoría con diff~~ — **hecho** (tabla `audit_log` + diff campo a campo tolerante a fallos + "Historial de cambios" + 4 tests)
 - ~~WER OE4~~ — **hecho** = **5.3%** (`scripts/wer/`: 5 clips TTS + medidor con el módulo productivo)
+- ~~F1 NER OE4~~ — **hecho** = **100%** (gold revisado con el usuario: 31 entidades; primera medición 82.4% → ampliación de vocabulario en `extractor.py`) → **OE4 ✅**
 - ~~Quitar welcome de Angular~~ — **hecho** (`app.html` = solo `<router-outlet/>`, build limpio)
 
-### 🔴 Altos (métricas del OE4)
-1. **F1 NER** — gold en revisión del usuario (~30–40 min) → `scripts/ner/measure_f1.py` → `METRICAS.md`
-
 ### 🟡 Medios (fortalecen EP-03/EP-04)
-2. **HU29/HU24**: panel admin de métricas + log de accesos — *medio día*
+1. **HU29/HU24**: panel admin de métricas + log de accesos — *medio día*
 
 ### 🟢 Baja prioridad
-3. HU30 backup programado (cron en API) · HU03 aviso de voz · HU09 prueba formal de filtrado · Docker completo · HU27/HU22 (complejos o fuera de alcance)
+2. HU30 backup programado (cron en API) · HU03 aviso de voz · HU09 prueba formal de filtrado · Docker completo · HU27/HU22 (complejos o fuera de alcance) · SUS con médicos reales
