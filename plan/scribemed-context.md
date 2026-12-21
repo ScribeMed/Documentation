@@ -194,6 +194,15 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 - Docs: MATRIZ → **24/30 = 80% pleno / 97% con parciales / 88% ponderado**, solo HU27 ❌, EP-03 ✅; METRICAS.md seccion 3 (senales de confianza)
 - Gotchas: `build_bundle` espera `birth_date` como `date` (no str); columna nueva requiere reiniciar uvicorn para que `init_db()` aplique el ALTER (los tests no corren lifespan); con el prompt de `dudas` el E2E sube de 26s a ~2.9m
 
+### ✅ Fix UX (21/12/2026): 2a consulta de paciente existente + agrupacion
+- **Bug reportado**: el paso 1 de `/grabacion` siempre llamaba `createPatient` → con un DNI ya registrado el backend devolvia **409** *"Ya existe un paciente con ese DNI"* y la consulta nunca se creaba (imposible atender una segunda cita)
+- **Solucion** (FrontEnd `c6c2403`, sin cambios de backend):
+  - Paso 1: boton **"🔍 Buscar paciente por DNI"** → tarjeta *"✅ Paciente existente"* (nombre, DNI, edad) y solo falta marcar consentimiento; si no existe → aviso *"No existe paciente con ese DNI — se registrará como nuevo paciente"*
+  - `startRecording()`: fallback si `createPatient` devuelve **409** → reutiliza el paciente existente y crea la consulta igual
+  - Ficha del paciente: boton **"🎙️ Nueva consulta"** → `/grabacion?patient_id=X` (salta el formulario, carga al paciente)
+  - Dashboard: **"Ultimas consultas (agrupadas por paciente)"** — `tr.grupo` con cabecera 👤 nombre + chip de conteo + enlace "Ver ficha →", debajo sus consultas
+- E2E: 4o test *"paciente existente admite una segunda consulta y el panel agrupa por paciente"* → **4/4 verdes**; GUIA-USUARIO secciones 3 y 4.1 actualizadas
+
 ---
 
 ## 5. Estado del Entorno (maquina del usuario)
@@ -237,7 +246,7 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 ### Repositorios GitHub
 - Los 3 repos de github.com/ScribeMed ya tienen commits en `develop`:
   - **BackEnd**: f683b8d, 4500077 (S1) → 8babf89 (S2) → bf3a725 (S3) → 7953c81 (S4) → 07d35b1 (S5) → cc43c2d (S6) → 626aa13 (HU17/HU23) → a5eeffd (HU20/HU21/HU13 + scripts metricas) → 26b4dc6 (vocabulario NER + gold F1) → 4daa127 (HU24 + HU29 + prompt HU20 + seed_admin) → **f218f7a (HU11 + HU22)**
-  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → 777d7d2 (S5) → c951a9a, a1ef4e4 (S6) → 2013de9 (HU17/HU28) → 58e4f52 (HU20/HU21/HU13 + quitar welcome) → b12bb12 (panel /admin + E2E admin) → **9f12e31 (HU11 + HU12 + HU22)**
+  - **FrontEnd**: fe79923 (S1) → 72703b8 (S2) → 4716ed0 (S3) → 76abd5c (S4) → 777d7d2 (S5) → c951a9a, a1ef4e4 (S6) → 2013de9 (HU17/HU28) → 58e4f52 (HU20/HU21/HU13 + quitar welcome) → b12bb12 (panel /admin + E2E admin) → 9f12e31 (HU11 + HU12 + HU22) → **c6c2403 (2a consulta paciente existente + agrupacion por paciente)**
   - **Documentation**: 11e40d9, 1da924d, 8f2d685, 77cb76a, 8da1f35, 998a851, 04cc9f7 (S6) → 7af779f (matriz + ADR-006 + plan continuidad) → fdf9ed8 (METRICAS.md + matriz 19/30) → 09345af (matriz 21/30 + contexto HU24/HU29) → **f987cf2 (matriz 24/30 + METRICAS senales HU22 + contexto Opcion C)**
 
 ---
@@ -246,8 +255,8 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 
 ### Sprints 1 al 6 + cierre de brechas + validacion clinica + Opcion C: COMPLETADOS (18-20/12/2026) ✅
 Ver seccion 4. El proyecto esta funcional de punta a punta:
-- Flujo completo E2E verificado con Playwright (3/3): registro -> consentimiento -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> **edicion por campo (HU11)** -> **confirmar (HU20/21)** con **cache offline (HU12)** -> PDF + descarga JSON + **panel admin (HU24/HU29)** + buscador pacientes
-- **60 tests unitarios** + 3 E2E en verde
+- Flujo completo E2E verificado con Playwright (4/4): registro -> consentimiento -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> **edicion por campo (HU11)** -> **confirmar (HU20/21)** con **cache offline (HU12)** -> PDF + descarga JSON + **panel admin (HU24/HU29)** + buscador pacientes + **2a consulta de paciente existente y agrupacion por paciente**
+- **60 tests unitarios** + 4 E2E en verde
 - Documentacion: README, GLOSSARY, 6 ADRs, GUIA-USUARIO, MATRIZ-TRAZABILIDAD, **METRICAS.md (WER 5.3% + F1 100% + senales HU22)**, PLAN-CONTINUIDAD (OE5), plan/
 - Cumplimiento HU: **80% pleno (24/30)**, 97% con parciales, 88% ponderado; solo HU27 ❌; **EP-03 ✅**
 

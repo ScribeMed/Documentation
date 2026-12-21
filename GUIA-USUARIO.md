@@ -33,7 +33,7 @@ Desde el panel tienes dos accesos:
 - 🎙️ **Nueva consulta** — graba, transcribe y genera la historia clínica
 - 👥 **Pacientes** — busca pacientes y consulta su historial
 
-Además verás la tabla **Últimas consultas** con el estado de cada una:
+Además verás la tabla **Últimas consultas (agrupadas por paciente)**: cada paciente aparece como cabecera con el número de consultas y un enlace a su ficha, y debajo sus consultas con el estado de cada una:
 
 | Estado | Significado |
 |--------|-------------|
@@ -46,11 +46,17 @@ Además verás la tabla **Últimas consultas** con el estado de cada una:
 
 ## 4. Flujo de una consulta (paso a paso)
 
-### 4.1 Crear paciente
+### 4.1 Crear paciente (o reutilizar uno existente)
 1. Pulsa **🎙️ Nueva consulta**
-2. Completa nombre, apellidos, DNI, fecha de nacimiento y sexo
-3. **Marca la casilla de consentimiento** ☑ — da fe de que el paciente aceptó verbalmente ser grabado *(sin marcarla, el botón queda deshabilitado y no se permite capturar audio)*
-4. Pulsa **Iniciar grabación**
+2. Si el paciente **ya tuvo una consulta anterior**, tienes dos opciones:
+   - **🔍 Buscar paciente por DNI**: escribe el DNI y pulsa el botón — si existe, verás la tarjeta *"✅ Paciente existente"* con sus datos y solo deberás marcar el consentimiento para iniciar (no se vuelve a digitar la ficha)
+   - O escribe el mismo DNI en el formulario: el sistema detecta que ya existe y **reutiliza al paciente** en lugar de fallar
+   - También puedes entrar desde su ficha (**Panel → Pacientes → paciente → 🎙️ Nueva consulta**), que ya carga al paciente directamente
+3. Si es un paciente nuevo, completa nombre, apellidos, DNI, fecha de nacimiento y sexo
+4. **Marca la casilla de consentimiento** ☑ — da fe de que el paciente aceptó verbalmente ser grabado *(sin marcarla, el botón queda deshabilitado y no se permite captura audio)*
+5. Pulsa **Iniciar grabación**
+
+> Cada cita es una **consulta nueva** del mismo paciente: quedará agrupada en su ficha y en el panel.
 
 ### 4.2 Grabar audio
 1. Pulsa **▶ Iniciar** y describe el motivo de consulta, síntomas, antecedentes, medicamentos y alergias
