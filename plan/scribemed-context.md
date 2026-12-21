@@ -295,5 +295,20 @@ Ver seccion 4. El proyecto esta funcional de punta a punta:
 
 ---
 
+## 9. Rediseño visual del FrontEnd (21/12/2026) ✅
+
+Reemplazo total de emojis por iconos profesionales + layout nuevo + responsive:
+
+- **Iconos**: Material Symbols Outlined via CDN `<link>` en `index.html` (+ Inter vía Google Fonts); componente `shared/icon.component.ts` (`<app-icon name="..." [size] [fill]>`) que renderiza `<span class="material-symbols-outlined">` con `aria-hidden="true"`. **Sin emojis en `.ts`** (verificado con grep; solo quedan flechas tipográficas `→` que exige el E2E).
+- **Design system** en `src/styles.css`: tokens (`--primary-700:#0d4f8c`, acento teal `--accent-500:#0e8f82`, escala de espaciado 4px, radios 8/12/16, Inter), clases globales `.card/.btn/.btn-ghost/.badge/.chip/.table-wrap/.page/.grid-auto`, focus-visible, `prefers-reduced-motion`.
+- **Layout**: `shared/layout.component.ts` — sidebar navy oscuro (gradiente primary-900→800) con marca, navegación con iconos, item **Administración solo `role==='admin'`**, avatar + Salir; topbar con hamburguesa y `<h1>` derivado de la ruta (mapa `TITULOS`); en `<1024px` el sidebar es drawer con backdrop. Rutas reestructuradas: `app.routes.ts` envuelve todas las rutas de app como hijos de `LayoutComponent` (login/register fuera), guards intactos.
+- **Páginas rediseñadas**: login/register (split-screen con panel de marca), dashboard (tarjetas de acción + `tr.grupo` agrupado), pacientes (buscador con icono, avatares de iniciales), paciente-detalle (breadcrumb + chips), admin (métricas con bloques de icono), grabacion (**asistente de 4 pasos** Paciente→Grabación→Transcripción→Historia, consentimiento con icono), consulta-detalle (cabecera con icono, pestañas con icono + scroll horizontal en móvil, banners HU22, editor FHIR, auditoría HU13).
+- **Bugs corregidos en el camino**: `@for` sin cerrar + `</table>` duplicado en dashboard; `.btn-ghost` perdía especificidad contra `button:not(...)` (selector global simplificado); `grid-row` apuntaba al span interno de `app-icon` en vez del host; texto del consentimiento roto en columnas (span con `display:flex` convertía nodos de texto en ítems flex).
+- **Budgets**: `anyComponentStyle` subido a warning 8kB / error 10kB en `angular.json` (consulta-detalle = 6.88kB).
+- **E2E**: 5 tests verdes — se añadió test **responsive** (1280px sidebar visible + 375px drawer/backdrop sin scroll horizontal) y ajustes de strict-mode: `Nueva consulta` acotado a `main`/`.accion.principal`, paciente de prueba con nombre único por corrida, `expect.poll` para la transición del drawer. Flujo completo con IA: 36s.
+- **Verificación visual**: capturas con Playwright (`shot.mjs`, temporal) en 1280px y 375px — login, dashboard, pacientes, grabación y drawer móvil correctos.
+
+---
+
 *Documento de continuidad generado el 18 de diciembre de 2026.*
 *Para retomar el proyecto: di "continua el proyecto ScribeMed segun C:\Users\USUARIO\.opencode\plan\scribemed-context.md"*
