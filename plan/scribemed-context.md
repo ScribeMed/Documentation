@@ -326,9 +326,22 @@ Reemplazo total de emojis por iconos profesionales + layout nuevo + responsive:
 - **Tests**: `tests/unit/test_hu08_timeout.py` (8 tests: stream OK, config de timeouts, primer token, tope total, subclase de LLMError, 504 literal, status tras timeout). Suite **68/68** verdes.
 - **Docs**: `METRICAS.md` nueva sección 5 "Tiempo de generación y timeout (HU08)" con la calibración y su justificación (Tabla 9 procedimiento 2); Resumen renumerado a6.
 
+### ✅ Prioridad 1 — literales de tesis en la UI (completada 22/12/2026)
+
+Todos verificados uno a uno contra `tesis_texto.txt` (coincidencia exacta):
+
+- **HU01** login: *"Credenciales inválidas, intente nuevamente"* (antes "Usuario o contraseña incorrectos").
+- **HU12** confirmar: *"Historia clínica guardada con éxito"* (antes "…confirmada y guardada").
+- **HU15** pestaña Historia: botón *"Exportar a PDF"* (antes "Descargar PDF") + error literal *"Ha ocurrido un error al intentar generar el archivo PDF, contacte al soporte técnico"*.
+- **HU28**: botón *"Exportar JSON/FHIR"* (antes "Descargar .json").
+- **HU06**: si no hay entidades → mensaje *"0 entidades detectadas"* y el flujo continúa (grabacion + consulta-detalle).
+- **HU07**: posiciones inválidas/solapadas → texto plano + aviso *"Resaltado no disponible temporalmente"* (signal `resaltadoOk()` en ambos componentes).
+- **HU23**: `adminGuard` ya no redirige en silencio → navega con `?aviso=permisos` y el dashboard muestra *"No cuenta con permisos para realizar esta acción"* + limpia la URL.
+- E2E actualizado a los nuevos literales (5/5). Triada verde: pytest 68/68 · ng build limpio · E2E 5/5.
+
 ### Pendientes inmediatos (siguiente en la cola)
 
-1. **Prioridad 1 — literales de tesis en la UI**: HU01 *"Credenciales inválidas, intente nuevamente"* · HU12 éxito *"Historia clínica guardada con éxito"* · HU15 *"Exportar a PDF"* + literal de error · HU28 botón *"Exportar JSON/FHIR"* · HU06 *"0 entidades detectadas"* · HU07 *"Resaltado no disponible temporalmente"* · HU23 UX mostrar *"No cuenta con permisos para realizar esta acción"*.
+1. ~~Prioridad 1 — literales~~ ✅ (ver arriba).
 2. **HU27**: leer `scribemed_pendiente_*` al entrar → alerta "Registro pendiente de sincronización" + "Sincronizar".
 3. Prioridades 3–5 según plan (ver sección anterior y Fase D).
 
