@@ -357,11 +357,19 @@ Literales verificados contra `tesis_texto.txt`:
 - **Tests**: BackEnd +3 (`test_admin_hu24_hu29.py` → 10/10; suite **71/71**). E2E ampliado: HU16 (test 1), HU04 con `route.abort()` acotado a `/api/v1/consultas/*` (test 1), HU29+HU24 (test 2) y aviso HU23 al final del test 2 — **5/5 verdes**.
 - Commits: BackEnd `ef72bfb` · FrontEnd `e2d44be`.
 
+### ✅ Prioridad 4 — HUs grandes (completada 22/12/2026)
+
+- **HU25** (BackEnd + `admin`): `system_config` + `core/purge.py` — `PUT /admin/config` guarda la política (`purga_max_age_hours`), la aplica al instante (purga real de `consulta_*` en temp) y la registra en `system_log`; hilo daemon en el lifespan purga cada 5 min. UI: sección *"Configuración del sistema"* con horas + **"Guardar política"**.
+- **HU30** (BackEnd + `admin`): `core/backup.py` — respaldo lógico JSON a `./backups/scribemed_backup_<fecha>.json`, registro en `system_log` con `exito=True/False` (si falla, el panel muestra la alerta *"Última copia de seguridad falló: …"*); programador que reprograma según `backup_frecuencia_dias`. UI: días + **"Guardar frecuencia"** + fecha del último respaldo.
+- **HU26** (`consulta-detalle`): botón **"Guardar como borrador"** → almacena el contenido en `localStorage` (`scribemed_borrador_<id>`) y muestra *"Borrador guardado correctamente"*; sin motivo de consulta o paciente → no guarda y muestra *"Debe completar los datos mínimos para guardar el borrador"*.
+- **HU23** (BackEnd + `admin`): `GET /admin/usuarios` (solo admin) + módulo *"Gestión de usuarios"* (usuario, nombre, contraseña, rol médico/admin → **"Crear usuario"**, listado en tabla).
+- **Tests**: BackEnd +10 (`test_hu25_hu30_mantenimiento.py` → suite **81/81**). E2E: HU26 en test 1 (borrador en localStorage), HU25/HU30/HU23 en test 2 (política, frecuencia, creación de usuario) — **5/5 verdes**.
+- Commits: BackEnd `666a6e8` · FrontEnd `1eaf9d3`.
+
 ### Pendientes inmediatos (siguiente en la cola)
 
-1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ ✅.
-4. **Prioridad 4 — HUs grandes**: HU25 política de purga configurable · HU26 borradores · HU30 backup programado + log · HU23 UI de gestión de usuarios (estimar/negociar como parcial justificado).
-5. **Prioridad 5 — Standards**: READMEs A2/A3 · Conventional Commits · smells (legend/highlightedHtml divergidos, mensajeDeError ×16, endpoint muerto PATCH `/transcripcion`) · contradicciones ADR A4–A8.
+1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ ✅ · 4. ~~Prioridad 4 — HU25/26/30/23~~ ✅.
+5. **Prioridad 5 — Standards**: READMEs A2/A3 · smells (legend/highlightedHtml divergidos, mensajeDeError ×16, endpoint muerto PATCH `/transcripcion`) · contradicciones ADR A4–A8.
 3. Prioridades 3–5 según plan (ver sección anterior y Fase D).
 
 ---
