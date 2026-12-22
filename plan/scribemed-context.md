@@ -344,10 +344,24 @@ Todos verificados uno a uno contra `tesis_texto.txt` (coincidencia exacta):
 - **HU27 (EP-03)** en `dashboard.component.ts`: al entrar lee las claves `scribemed_pendiente_*` del localStorage; si hay alguna muestra el aviso *"Registro pendiente de sincronización"* con botón **"Sincronizar"** que reenvía `confirmarHistoria` por cada pendiente y limpia la clave (éxito → literal HU12 *"Historia clínica guardada con éxito"*; fallo → mensaje de error y los pendientes permanecen). Escenario 2 (sin pendientes) → sin alerta.
 - **E2E**: el flujo HU12 del test 1 ahora sincroniza desde el panel (redirect a `/dashboard`, clic Sincronizar, pendiente limpio, detalle con badge "historia confirmada"); test 4 verifica el escenario 2. 5/5 verdes. Commit FrontEnd `840c25c`.
 
+### ✅ Prioridad 3 — HUs medianos (completada 22/12/2026)
+
+Literales verificados contra `tesis_texto.txt`:
+
+- **HU04** (`consulta-detalle`): falla al recuperar la consulta → tarjeta con icono de error + botón **"Reintentar carga de transcripción"** (`reintentarCarga()` reejecuta `load()`).
+- **HU16** (`grabacion`): botón "Iniciar grabación" ahora solo exige el consentimiento (HU17); con datos obligatorios vacíos el clic no avanza y muestra *"Complete los datos obligatorios del paciente"*.
+- **HU18**: estado **"Error en el procesamiento"** + reintentar → operativo con el paso `error` de HU08 (etapas visibles: paciente → grabación → transcribiendo → resultado → generando → historia/error).
+- **HU19** (`grabacion`): el audio capturado se conserva (`audioBlob`) → botón **"Reintentar"** en "No se obtuvo transcripción" reejecuta la subida; contadores de intento por etapa → **2º fallo** muestra *"No fue posible completar el procesamiento, intente nuevamente más tarde"* (tanto en transcripción como en generación); al tener éxito el contador se reinicia.
+- **HU24** (`admin`): rango de fechas (Fecha inicial/final) + botón **"Buscar"** filtra la tabla de accesos; rango sin registros → *"No se encontraron registros de acceso para el periodo seleccionado"* y tabla vacía.
+- **HU29** (BackEnd + `admin`): `GET /admin/metricas?desde=&hasta=` (YYYY-MM-DD, límite superior inclusivo UTC, 400 si el formato es inválido) agrega todo el rango; en la UI dos fechas + botón **"Consultar"**; periodo sin historias/consultas → se ocultan los indicadores y se muestra *"No existen datos suficientes para generar métricas"*.
+- **Tests**: BackEnd +3 (`test_admin_hu24_hu29.py` → 10/10; suite **71/71**). E2E ampliado: HU16 (test 1), HU04 con `route.abort()` acotado a `/api/v1/consultas/*` (test 1), HU29+HU24 (test 2) y aviso HU23 al final del test 2 — **5/5 verdes**.
+- Commits: BackEnd `ef72bfb` · FrontEnd `e2d44be`.
+
 ### Pendientes inmediatos (siguiente en la cola)
 
-1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅.
-3. **Prioridad 3 — HUs medianos**: HU04 botón *"Reintentar carga de transcripción"* · HU19 botón *"Reintentar"* + literal de 2º fallo · HU16 *"Complete los datos obligatorios del paciente"* · HU24 rango de fechas + *"Buscar"* + literal de vacío · HU29 periodo + *"Consultar"* + literal sin datos · HU18 estado de error.
+1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ ✅.
+4. **Prioridad 4 — HUs grandes**: HU25 política de purga configurable · HU26 borradores · HU30 backup programado + log · HU23 UI de gestión de usuarios (estimar/negociar como parcial justificado).
+5. **Prioridad 5 — Standards**: READMEs A2/A3 · Conventional Commits · smells (legend/highlightedHtml divergidos, mensajeDeError ×16, endpoint muerto PATCH `/transcripcion`) · contradicciones ADR A4–A8.
 3. Prioridades 3–5 según plan (ver sección anterior y Fase D).
 
 ---
