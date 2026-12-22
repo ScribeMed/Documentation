@@ -339,10 +339,15 @@ Todos verificados uno a uno contra `tesis_texto.txt` (coincidencia exacta):
 - **HU23**: `adminGuard` ya no redirige en silencio → navega con `?aviso=permisos` y el dashboard muestra *"No cuenta con permisos para realizar esta acción"* + limpia la URL.
 - E2E actualizado a los nuevos literales (5/5). Triada verde: pytest 68/68 · ng build limpio · E2E 5/5.
 
+### ✅ Prioridad 2 — HU27 sincronización (completada 22/12/2026)
+
+- **HU27 (EP-03)** en `dashboard.component.ts`: al entrar lee las claves `scribemed_pendiente_*` del localStorage; si hay alguna muestra el aviso *"Registro pendiente de sincronización"* con botón **"Sincronizar"** que reenvía `confirmarHistoria` por cada pendiente y limpia la clave (éxito → literal HU12 *"Historia clínica guardada con éxito"*; fallo → mensaje de error y los pendientes permanecen). Escenario 2 (sin pendientes) → sin alerta.
+- **E2E**: el flujo HU12 del test 1 ahora sincroniza desde el panel (redirect a `/dashboard`, clic Sincronizar, pendiente limpio, detalle con badge "historia confirmada"); test 4 verifica el escenario 2. 5/5 verdes. Commit FrontEnd `840c25c`.
+
 ### Pendientes inmediatos (siguiente en la cola)
 
-1. ~~Prioridad 1 — literales~~ ✅ (ver arriba).
-2. **HU27**: leer `scribemed_pendiente_*` al entrar → alerta "Registro pendiente de sincronización" + "Sincronizar".
+1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅.
+3. **Prioridad 3 — HUs medianos**: HU04 botón *"Reintentar carga de transcripción"* · HU19 botón *"Reintentar"* + literal de 2º fallo · HU16 *"Complete los datos obligatorios del paciente"* · HU24 rango de fechas + *"Buscar"* + literal de vacío · HU29 periodo + *"Consultar"* + literal sin datos · HU18 estado de error.
 3. Prioridades 3–5 según plan (ver sección anterior y Fase D).
 
 ---
