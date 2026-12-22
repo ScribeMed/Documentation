@@ -138,7 +138,20 @@ La tesis exige *"control humano sobre los resultados generados por IA antes de s
 
 ---
 
-## 5. Resumen
+## 5. Tiempo de generación y timeout (HU08)
+
+| Nivel | Valor | Fuente |
+|---|---|---|
+| Espera del primer token | **20 s** (`LLM_FIRST_TOKEN_TIMEOUT`) | El "ej. 20 segundos" de la tesis (HU08), aplicado donde tiene sentido: Ollama caído/saturado sin devolver el primer token |
+| Tope total de generación | **180 s** (`LLM_TIMEOUT_SECONDS`) | Calibrado con mediciones reales: promedio **92.74 s** (panel admin, 10 muestras), generación en caliente ~22.5 s → p95 < 180 s |
+
+Al superarse cualquier nivel se cancela la generación y la API responde **HTTP 504** con el literal exacto del criterio de aceptación: *"El servicio de inteligencia artificial tardó demasiado, presione el botón para reintentar"*; la UI muestra el estado **"Error en el procesamiento"** con botón **Reintentar** (HU08/HU18).
+
+Justificación de la calibración: la tesis plantea 20 s como valor de ejemplo ("ej. 20 segundos"), no como fijo — respaldo: Tabla 9, procedimiento 2 ("Control de cambios"). Un tope total de 20 s cancelaría la mayoría de generaciones reales (promedio 92.74 s). Pruebas: `tests/unit/test_hu08_timeout.py` (8 tests).
+
+---
+
+## 6. Resumen
 
 | Métrica (Tabla 10) | Fórmula | Resultado |
 |---------------------|---------|-----------|

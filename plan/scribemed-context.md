@@ -310,5 +310,29 @@ Reemplazo total de emojis por iconos profesionales + layout nuevo + responsive:
 
 ---
 
+## 10. Auditoría tesis ↔ app + plan de correcciones (21-22/12/2026)
+
+**Auditoría (Fases A–D completadas)** con skill `code-review` (ejes Spec + Standards) + recorrido UX (16 capturas Playwright):
+
+- **Spec: 7✅ / 15⚠️ / 8❌** de 30 HUs (la MATRIZ-TRAZABILIDAD decía 80% pleno: inflada). ✅ plenos: HU05, HU11, HU13, HU17, HU20, HU21, HU22. ❌: HU04, HU08, HU16, HU19, HU25, HU26, HU27, HU30. Patrón dominante: mensajes/botones no literales (~17 HUs).
+- **Standards**: 8 hallazgos (3 duros: READMEs desactualizados A2/A3, commit `4029ae5` sin Conventional Commits) + 43 code smells (peor: Duplicated Code ×18 y Shotgun Surgery — agregar un campo de la historia toca 6 archivos en 2 repos).
+- **UX**: flujo coherente; hallazgos: HU01 literal incorrecto, HU23 redirect silencioso en `/admin`, HU16 validación silenciosa, HU14 sin pantalla de historial, redundancia "Nueva consulta" en móvil.
+- Plan de correcciones por prioridades: Prioridad 1 (literales) · Prioridad 2 (HU08 + HU27) · Prioridad 3 (HU04/16/19/24/29/18) · Prioridad 4 (HU25/26/30 + gestión de usuarios) · Prioridad 5 (READMEs, smells, ADRs). Detalle completo en conversación/Fase D.
+
+### ✅ HU08 — Timeout en dos niveles (Opción A, implementado 22/12/2026)
+
+- **BackEnd**: `ai/llm/client.py` reescrito con `stream=True` y `LLMTimeoutError(LLMError)`: nivel 1 = primer token en `LLM_FIRST_TOKEN_TIMEOUT=20`s (httpx read timeout; el "ej. 20 segundos" de la tesis donde tiene sentido) y nivel 2 = tope total `LLM_TIMEOUT_SECONDS=180` (env; calibrado: promedio real 92.74s). Eliminado `timeout=600.0`. `warmup()` relaja ambos (900s) por la carga en frío. `api/routers/consultas.py`: `LLMTimeoutError` → **HTTP 504** con literal *"El servicio de inteligencia artificial tardó demasiado, presione el botón para reintentar"*; la consulta vuelve a `transcrita` (reintentable).
+- **FrontEnd**: `grabacion` — nuevo paso `error` = estado **"Error en el procesamiento"** con botón **"Reintentar"** (reintenta `generateHistoria`) + "Ver transcripción" (refuerza HU18); banner global oculto en ese paso. `consulta-detalle` — nueva señal `genError` (antes `error()` sustituía toda la página = callejón sin salida): el literal se muestra junto al botón "Generar historia clínica" que sigue habilitado.
+- **Tests**: `tests/unit/test_hu08_timeout.py` (8 tests: stream OK, config de timeouts, primer token, tope total, subclase de LLMError, 504 literal, status tras timeout). Suite **68/68** verdes.
+- **Docs**: `METRICAS.md` nueva sección 5 "Tiempo de generación y timeout (HU08)" con la calibración y su justificación (Tabla 9 procedimiento 2); Resumen renumerado a6.
+
+### Pendientes inmediatos (siguiente en la cola)
+
+1. **Prioridad 1 — literales de tesis en la UI**: HU01 *"Credenciales inválidas, intente nuevamente"* · HU12 éxito *"Historia clínica guardada con éxito"* · HU15 *"Exportar a PDF"* + literal de error · HU28 botón *"Exportar JSON/FHIR"* · HU06 *"0 entidades detectadas"* · HU07 *"Resaltado no disponible temporalmente"* · HU23 UX mostrar *"No cuenta con permisos para realizar esta acción"*.
+2. **HU27**: leer `scribemed_pendiente_*` al entrar → alerta "Registro pendiente de sincronización" + "Sincronizar".
+3. Prioridades 3–5 según plan (ver sección anterior y Fase D).
+
+---
+
 *Documento de continuidad generado el 18 de diciembre de 2026.*
 *Para retomar el proyecto: di "continua el proyecto ScribeMed segun C:\Users\USUARIO\.opencode\plan\scribemed-context.md"*
