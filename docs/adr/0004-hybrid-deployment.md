@@ -10,7 +10,7 @@ La tesis especifica un despliegue 100% On-Premise por privacidad (Ley N° 29733 
 ## Decisión
 
 - **IA y datos sensibles en local** (On-Premise): Whisper, Qwen2.5, base de datos PostgreSQL
-- **Backup cifrado en cloud**: exportación de PDFs a Google Drive vía OAuth/Service Account
+- **Backup en cloud**: exportación de PDFs a Google Drive vía Service Account (TLS en tránsito; el cifrado previo de los PDFs **no está implementado** y queda como mejora futura — ver Consecuencias)
 
 ## Consecuencias
 
@@ -18,4 +18,4 @@ La tesis especifica un despliegue 100% On-Premise por privacidad (Ley N° 29733 
 - ✅ Respaldo automático contra pérdida de datos
 - ✅ Funciona sin internet para la operación diaria
 - ❌ Complejidad adicional de configurar el backup
-- ❌ Google Drive recibe los PDFs exportados (se recomienda cifrado previo)
+- ❌ Google Drive recibe los PDFs exportados **sin cifrado previo** (solo TLS en tránsito; se recomienda cifrado previo como mejora)

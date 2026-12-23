@@ -9,7 +9,7 @@
 La tesis requiere transformar la transcripción de una consulta ambulatoria en una historia clínica estructurada, cumpliendo:
 1. Salida **en español** con terminología médica peruana (MINSA)
 2. Interoperabilidad con **FHIR R4** (5 recursos: Patient, Condition, MedicationRequest, Observation, AllergyIntolerance)
-3. **Privacidad**: el audio y los datos clínicos no pueden salir del equipo (la tesis define despliegue híbrido: IA local + backup cifrado en la nube)
+3. **Privacidad**: el audio y los datos clínicos no pueden salir del equipo (la tesis define despliegue **100% On-Premise**; el backup híbrido en la nube es una adición de este proyecto, ver ADR-0004)
 4. Hardware disponible: **RTX 3070 de 8 GB**, 32 GB RAM
 
 Se evaluaron 9 modelos (ver benchmark `scripts/bench_llm.py`): Qwen2.5-14B Q4_K_M, Llama 3.1-8B, Mistral, Phi-3, entre otros.
@@ -46,7 +46,7 @@ Transcripción (Whisper) ──► NER (medspacy) ──► RAG (ChromaDB) ─�
 - Totalmente **offline**: ningún dato clínico sale del equipo (cumple ética y LGPD/Ley 29733)
 - Salida JSON validada por pydantic → sin parseos frágiles
 - Historia en 22.5 s en pruebas reales (con modelo precargado)
-- Bundle FHIR verificable con tests unitarios (19 tests)
+- Bundle FHIR verificable con tests unitarios (7 tests en `tests/unit/test_fhir.py` + tests de señales HU22)
 
 ### Negativas / riesgos
 - Calidad limitada por cuantización Q4 del modelo de 14B (aceptable para borrador con revisión humana obligatoria)

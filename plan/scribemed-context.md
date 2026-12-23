@@ -366,11 +366,20 @@ Literales verificados contra `tesis_texto.txt`:
 - **Tests**: BackEnd +10 (`test_hu25_hu30_mantenimiento.py` → suite **81/81**). E2E: HU26 en test 1 (borrador en localStorage), HU25/HU30/HU23 en test 2 (política, frecuencia, creación de usuario) — **5/5 verdes**.
 - Commits: BackEnd `666a6e8` · FrontEnd `1eaf9d3`.
 
-### Pendientes inmediatos (siguiente en la cola)
+### ✅ Prioridad 5 — Standards (completada 23/12/2026)
 
-1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ ✅ · 4. ~~Prioridad 4 — HU25/26/30/23~~ ✅.
-5. **Prioridad 5 — Standards**: READMEs A2/A3 · smells (legend/highlightedHtml divergidos, mensajeDeError ×16, endpoint muerto PATCH `/transcripcion`) · contradicciones ADR A4–A8.
-3. Prioridades 3–5 según plan (ver sección anterior y Fase D).
+- **READMEs A2/A3** reescritos con la estructura real: FrontEnd (8 pages, guards `auth`/`rol`, tabla de 8 rutas, comandos de verificación) y BackEnd (estructura `api/`·`ai/`·`core/`·`models/`, tabla de ~23 endpoints, sección de mantenimiento automático HU25/HU30, comando de tests).
+- **Smells**: nuevos módulos compartidos `FrontEnd/src/app/shared/resaltado.ts` (funciones puras `contarEntidades`/`resaltadoOk`/`highlightedHtml` con `marcarBaja` para la clase `ent-baja` de HU22) y `shared/errores.ts` (`mensajeDeError(err, porDefecto)`); `grabacion` y `consulta-detalle` delegan ahí (sin duplicados) y **17** `err?.error?.detail ?? …` de 7 componentes pasan a `mensajeDeError`; se eliminó el método privado `escapar` sin uso.
+- **Endpoint muerto**: eliminado `PATCH /{consulta_id}/transcripcion` (sin consumidores en frontend ni UI); el fixture de `test_hu08_timeout.py` escribe la transcripción directo en BD vía `SessionLocal`.
+- **Bug latente corregido**: `api/main.py` usaba `purga_core` (typo) en el tick del hilo de mantenimiento → `NameError` en cada tick (HU25/HU30); ahora `purge_core`.
+- **Contradicciones ADR A4–A8 corregidas**: A4 `ADR-0004` decía "backup **cifrado**" pero Drive sube PDFs sin cifrado previo (documentado como mejora) · A5 `ADR-0002` decía "RTX 4060" (GPU real: **RTX 3070 8 GB**) · A6 `ADR-005` atribuía a la tesis el "despliegue híbrido" (la tesis es **100% On-Premise**; el híbrido es desviación propia, ADR-0004) · A7 `ADR-005` decía "19 tests" FHIR (real: **7** en `test_fhir.py`) · A8 `ADR-0001` decía que los módulos de IA se comunican "por HTTP internamente" (son paquetes **en el mismo proceso**, ADR-006 D2).
+- **Triada verde**: pytest **81/81** · `ng build` limpio · E2E **5/5**.
+- Commits: BackEnd `6e91edb` · FrontEnd (refactor compartido).
+
+### Estado final
+
+1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ ✅ · 4. ~~Prioridad 4 — HU25/26/30/23~~ ✅ · 5. ~~Prioridad 5 — Standards~~ ✅.
+- **Las 5 prioridades del plan de correcciones están completas.** Queda solo el push final de Documentation (ADR + plan) a develop y main.
 
 ---
 
