@@ -46,8 +46,20 @@ HU04 boton "Reintentar carga de transcripcion" - HU19 boton "Reintentar" + liter
 HU25 politica de purga configurable (system_config + core/purge.py + PUT /admin/config + hilo daemon) - HU30 respaldo programado (core/backup.py, JSON logico a ./backups, system_log exito/errores + alerta en panel) - HU26 boton "Guardar como borrador" (localStorage + literales) - HU23 gestion de usuarios (GET /admin/usuarios + modulo de creacion con rol). Suite 81/81, E2E 5/5 ampliado.
 HU25 politica de purga configurable - HU26 borradores - HU30 backup programado + log - HU23 UI de gestion de usuarios.
 
-### Prioridad 5 - Standards
-READMEs A2/A3 - Conventional Commits de ahora en - smells opcionales (legend/highlightedHtml divergidos, mensajeDeError x16, endpoint muerto PATCH /transcripcion) - contradicciones ADR A4-A8.
+### Prioridad 5 - Standards (EN CURSO 23/12/2026)
+- ✅ READMEs A2/A3 reescritos con estructura real (FrontEnd: 8 pages/guards/8 rutas; BackEnd: ~23 endpoints + mantenimiento automatico HU25/HU30).
+- ✅ Smells: modulos compartidos `shared/resaltado.ts` (contarEntidades/resaltadoOk/highlightedHtml, marcarBaja HU22) y `shared/errores.ts` (mensajeDeError) + 17 reemplazos de `err?.error?.detail ??` en 7 componentes + endpoint muerto `PATCH /{id}/transcripcion` eliminado (fixture del test HU08 pasa a escribir en BD directo).
+- ✅ Bug latente: `purga_core` -> `purge_core` en `api/main.py` (_mantenimiento).
+- ✅ Contradicciones ADR A4-A8: A4 ADR-0004 "cifrado" (Drive sube PDFs sin cifrado previo) - A5 ADR-0002 "RTX 4060" (GPU real RTX 3070) - A6 ADR-005 "tesis define despliegue hibrido" (la tesis es 100% On-Premise) - A7 ADR-005 "19 tests" FHIR (real: 7 en test_fhir.py) - A8 ADR-0001 "HTTP internamente" (son modulos en proceso, ADR-006 D2).
+- ✅ Triada verde: pytest **81/81**, ng build limpio, E2E **5/5**. Commits: BackEnd `6e91edb`, FrontEnd (refactor), Documentation (ADR + plan) → **Prioridad 5 COMPLETADA 23/12/2026 — plan de correcciones íntegro (1–5).**
+
+### ✅ Prioridad 6 - Re-auditoria Spec + Standards + UX - COMPLETADA 25-27/12/2026
+Re-auditoria (21/12): Spec 21✅/9⚠️/0❌ con 17 hallazgos; Standards 3 duros (D1 MATRIZ, D2/D3 READMEs/services) + 20 smells; UX 21 capturas (veredicto fluido ✅, 3 cosmeticos). Correccion integral (B4 semilla admin excluido por decision del usuario):
+- **BackEnd**: B1 registro solo-admin (403 literal "No cuenta con permisos para realizar esta accion" para anonimo/medico) · C1/HU24 filtro `desde`/`hasta` en `GET /auth/access-log` (400 fecha invalida, UTC, antes del limit 100) · HU03 422 "No se detecto voz humana..." + status pendiente · HU05 marcaje `*.huerfano` + `purgar_huerfanos()` en el tick · HU09 regla 7 del SYSTEM_PROMPT · helpers `_datos_paciente`/`_nombre_pdf` unificados.
+- **FrontEnd**: sin ruta `/register` ni `register()` (login nota "Los usuarios los crea el administrador") · HU16 "Continuar" + HU02 "Iniciar grabacion" via `iniciarAudio()` (literal permisos de microfono) · HU10 fallback "Resumen Clinico" + aviso "Formato de secciones no reconocido" · HU19 contador + "Reintentar" · HU26 "Restaurar borrador" · HU14 "Historial de Consultas" + Enter + literal · HU24 `accessLog(desde,hasta)` + `buscarAccesos()` async (filtro servidor) · C2/C3 literales · `pdfMsg`/`pdfError` clase dinamica · D3 `createPatient` a `paciente.service.ts` · rama muerta `JSON.stringify` eliminada.
+- **Tests**: `tests/unit/helpers.py` + `test_registro_restringido_a_admin` + `test_hu24_filtro_de_fechas_en_servidor` + `test_hu05_huerfano_se_purga_en_el_cron` → **83/83**. E2E: registro via API con token admin (assert 403 anonimo) + login UI + botones "Continuar" + literal HU14.
+- **Docs**: MATRIZ reescrita **29/30 ✅ · 1/30 ⚠️ (HU08) · 0 ❌ → 97%/100%/98%**; README FrontEnd (sin registro, D3) y README BackEnd (registro solo-admin).
+- Triada: pytest **83/83** · ng build limpio · E2E **5/5**.
 
 ### Fuera de alcance (documentar como valor agregado en la defensa)
 RAG - editor FHIR - busqueda por DNI - metrica Volumen - backup Drive manual - chips de dudas - dashboard agrupado - benchmarks.

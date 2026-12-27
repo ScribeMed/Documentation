@@ -1,7 +1,7 @@
 ﻿# ScribeMed - Contexto de Proyecto (Documento de Continuidad)
 
 > **Proposito:** Este documento permite retomar el proyecto ScribeMed desde cualquier sesion nueva de OpenCode.
-> **Ultima actualizacion:** 20 de diciembre de 2026
+> **Ultima actualizacion:** 27 de diciembre de 2026 (Prioridad 6 completada)
 > **Como usarlo:** Pega este archivo o su ruta en una nueva sesion y di "continua el proyecto ScribeMed segun el contexto".
 
 ---
@@ -258,13 +258,13 @@ Ver seccion 4. El proyecto esta funcional de punta a punta:
 - Flujo completo E2E verificado con Playwright (4/4): registro -> consentimiento -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> **edicion por campo (HU11)** -> **confirmar (HU20/21)** con **cache offline (HU12)** -> PDF + descarga JSON + **panel admin (HU24/HU29)** + buscador pacientes + **2a consulta de paciente existente y agrupacion por paciente**
 - **60 tests unitarios** + 4 E2E en verde
 - Documentacion: README, GLOSSARY, 6 ADRs, GUIA-USUARIO, MATRIZ-TRAZABILIDAD, **METRICAS.md (WER 5.3% + F1 100% + senales HU22)**, PLAN-CONTINUIDAD (OE5), plan/
-- Cumplimiento HU: **80% pleno (24/30)**, 97% con parciales, 88% ponderado; solo HU27 ❌; **EP-03 ✅**
+- Cumplimiento HU: **97% pleno (29/30)**, 100% con parciales, 98% ponderado; sin HUs ❌; **EP-03 y EP-05 ✅** *(Prioridad 6, 25/12)*
 
 ### Pendientes de la tesis (priorizados en MATRIZ-TRAZABILIDAD.md seccion 7)
 - **OE4: CERRADO** (WER 5.3% + F1 100% en `METRICAS.md`; SUS documentado como no aplica aún — requiere médicos)
 - **HU24 + HU29: CERRADOS** (20/12/2026) — ver seccion 4 "Sprint extra"
 - **HU11 + HU22 + HU12: CERRADOS** (20/12/2026) — ver seccion 4 "Opcion C"; **EP-03 ✅**
-- Baja prioridad: HU30 backup programado, HU03, HU08, HU09, HU25, Docker completo, SUS con medicos, HU27; calibracion de umbrales HU22 con datos reales
+- Baja prioridad: HU08 timeout ~20s (hoy 300s documentado), Docker completo, SUS con medicos, calibracion de umbrales HU22 con datos reales
 
 ### Posibles mejoras futuras (fuera del alcance de la tesis)
 - WebSocket para progreso del pipeline (hoy es polling implicito)
@@ -376,10 +376,21 @@ Literales verificados contra `tesis_texto.txt`:
 - **Triada verde**: pytest **81/81** · `ng build` limpio · E2E **5/5**.
 - Commits: BackEnd `6e91edb` · FrontEnd (refactor compartido).
 
+### ✅ Prioridad 6 — re-auditoria Spec + Standards + UX (completada 25-27/12/2026)
+
+Correccion de los 40 hallazgos de la re-auditoria (ejes Spec/Standards de la skill `code-review` + recorrido UX). B4 (semilla admin) quedo excluido por decision del usuario.
+
+- **BackEnd**: `auth.py` — registro solo-admin (B1): `POST /auth/register` exige token de admin → 403 literal *"No cuenta con permisos para realizar esta acción"* (anonimo o medico) + filtro `desde`/`hasta` en `GET /auth/access-log` (C1/HU24, 400 en fecha invalida, fronteras UTC, filtro antes del `limit(100)`); `consultas.py` — HU03: transcripcion vacia → `status='pendiente'` + **422** literal *"No se detectó voz humana en la grabación, por favor intente nuevamente"*, HU05: `unlink` falla → marca `*.huerfano` en `finally` + helpers `_datos_paciente`/`_nombre_pdf` (dict/filename unificados); `generate.py` — regla 7 del `SYSTEM_PROMPT` (HU09, filtra ruido conversacional); `purge.py` — `purgar_huerfanos()` invocado en el tick (300 s).
+- **FrontEnd**: `app.routes.ts` + `login.component.ts` + `auth.service.ts` — ruta `/register` eliminada, sin link de registro (nota *"Los usuarios los crea el administrador"*) y `register()` fuera del servicio; `grabacion` — HU16 boton paso 1 **"Continuar"** (crea paciente/consulta SIN `audio.start()`), HU02 paso 2 **"Iniciar grabacion"** via `iniciarAudio()` con literal de permisos de microfono, rama muerta `JSON.stringify` eliminada; `consulta-detalle` — HU10 fallback (`campos` sin ninguna de 8 claves → aviso *"Formato de secciones no reconocido"* + seccion unica **"Resumen Clínico"**, sin boton editar), HU19 contador `intentosGeneracion` (2º fallo → literal + boton **"Reintentar"**), HU26 boton **"Restaurar borrador"** si existe `scribemed_borrador_<id>` sin confirmar, C2 catch de `localStorage` → *"No fue posible guardar el borrador"*, C3 literal JSON sin sufijo, `backupDrive` → `mensajeDeError`, `pdfMsg`/`pdfError` separados (clase dinamica ok/error); `pacientes` — HU14 titulo **"Historial de Consultas"** + Enter + literal *"No se encontraron consultas previas para el criterio de búsqueda ingresado"*; `admin` — HU24 `accessLog(desde?,hasta?)` con `buscarAccesos()` async (filtro en servidor, sin filtro cliente); **D3**: `createPatient`/`PatientCreate` movidos de `consulta.service.ts` a `paciente.service.ts`.
+- **Tests**: nuevo `tests/unit/helpers.py` (`admin_headers()` + `registrar(role)`), 8 `_register` delegados, `test_registro_restringido_a_admin` (403 anonimo + 403 medico), `test_hu24_filtro_de_fechas_en_servidor`, `test_hu05_huerfano_se_purga_en_el_cron` → **83/83**.
+- **E2E**: test 1 seccion 1 reescrita (registro via API con token admin + assert 403 anonimo + login UI), botones `'Continuar'`, literal HU14.
+- **Docs**: MATRIZ-TRAZABILIDAD reescrita (**29/30 ✅, 1/30 ⚠️ HU08, 0 ❌ → 97%/100%/98%**), README FrontEnd (sin registro, D3 services), README BackEnd (registro solo-admin).
+- Commits: BackEnd `fix:`/`feat:` · FrontEnd · Documentation (ver seccion 5).
+
 ### Estado final
 
-1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ ✅ · 4. ~~Prioridad 4 — HU25/26/30/23~~ ✅ · 5. ~~Prioridad 5 — Standards~~ ✅.
-- **Las 5 prioridades del plan de correcciones están completas.** Queda solo el push final de Documentation (ADR + plan) a develop y main.
+1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ ✅ · 4. ~~Prioridad 4 — HU25/26/30/23~~ ✅ · 5. ~~Prioridad 5 — Standards~~ ✅ · 6. ~~Prioridad 6 — re-auditoria Spec/Standards/UX~~ ✅.
+- **Las 6 prioridades del plan de correcciones estan completas.** Triada verde: pytest **83/83** · `ng build` limpio · E2E **5/5**.
 
 ---
 
