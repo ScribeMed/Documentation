@@ -46,7 +46,7 @@ HU04 boton "Reintentar carga de transcripcion" - HU19 boton "Reintentar" + liter
 HU25 politica de purga configurable (system_config + core/purge.py + PUT /admin/config + hilo daemon) - HU30 respaldo programado (core/backup.py, JSON logico a ./backups, system_log exito/errores + alerta en panel) - HU26 boton "Guardar como borrador" (localStorage + literales) - HU23 gestion de usuarios (GET /admin/usuarios + modulo de creacion con rol). Suite 81/81, E2E 5/5 ampliado.
 HU25 politica de purga configurable - HU26 borradores - HU30 backup programado + log - HU23 UI de gestion de usuarios.
 
-### Prioridad 5 - Standards (EN CURSO 23/12/2026)
+### ✅ Prioridad 5 - Standards - COMPLETADA 23/12/2026
 - ✅ READMEs A2/A3 reescritos con estructura real (FrontEnd: 8 pages/guards/8 rutas; BackEnd: ~23 endpoints + mantenimiento automatico HU25/HU30).
 - ✅ Smells: modulos compartidos `shared/resaltado.ts` (contarEntidades/resaltadoOk/highlightedHtml, marcarBaja HU22) y `shared/errores.ts` (mensajeDeError) + 17 reemplazos de `err?.error?.detail ??` en 7 componentes + endpoint muerto `PATCH /{id}/transcripcion` eliminado (fixture del test HU08 pasa a escribir en BD directo).
 - ✅ Bug latente: `purga_core` -> `purge_core` en `api/main.py` (_mantenimiento).
@@ -60,6 +60,18 @@ Re-auditoria (21/12): Spec 21✅/9⚠️/0❌ con 17 hallazgos; Standards 3 duro
 - **Tests**: `tests/unit/helpers.py` + `test_registro_restringido_a_admin` + `test_hu24_filtro_de_fechas_en_servidor` + `test_hu05_huerfano_se_purga_en_el_cron` → **83/83**. E2E: registro via API con token admin (assert 403 anonimo) + login UI + botones "Continuar" + literal HU14.
 - **Docs**: MATRIZ reescrita **29/30 ✅ · 1/30 ⚠️ (HU08) · 0 ❌ → 97%/100%/98%**; README FrontEnd (sin registro, D3) y README BackEnd (registro solo-admin).
 - Triada: pytest **83/83** · ng build limpio · E2E **5/5**.
+
+### ✅ Prioridad 7 - Bloque de sustentacion (re-auditoria Spec) - COMPLETADA 28/12/2026 (BackEnd 0ff41dd, FrontEnd 231ee57, Documentation 6c3e44c)
+Re-auditoria (27/12, 3 sub-agentes sobre PDF de 378 pag.): Spec 19✅/11⚠️/0❌ + 3 metricas ❌ + 7 scope creeps; Standards 4 brechas duras + 23 smells; UX 0 bloqueantes (6 🟡 + 7 🟢). Aprobado solo el bloque "antes de la sustentacion":
+- **M1+M2 (Tabla 10)**: bloque `calidad` en `GET /admin/metricas` → `completitud_registro_pct` (campos obligatorios HU20 con valor / total × 100) y `tasa_correccion_pct` (hojas del diff `audit_log` / campos clinicos con valor × 100) + tarjeta "Calidad del registro" en `/admin`.
+- **M3/R01**: `PATCH /consultas/{id}/transcripcion` restaurado con semantica de correccion medica (rol medico/admin, 400 vacio "La transcripcion no puede quedar vacia", pendiente→transcrita) + editor "Editar transcripcion" en la pestaña Transcripcion con recarga de entidades NER.
+- **H1/HU10 rama muerta**: excepcion `FormatoNoReconocido` en `generate_historia` → endpoint persiste `{"resumen": texto}` (consulta `transcrita`, historia `borrador`, sin Bundle) → vista renderiza "Resumen Clínico" + aviso + boton "Reintentar generacion"; test con JSON valido → 200 + estructurada.
+- **H2/HU17**: consentimiento movido al paso 2 (senal `consent`); "Iniciar grabacion" deshabilitado + literal "Se requiere consentimiento del paciente para iniciar la captura de audio"; al pulsar registra `PATCH /consultas/{id} {consentimiento:true}` y luego `audio.start()` (HU02). "Continuar" (paso 1) se gates solo por datos (HU16 literal).
+- **H12**: regla 2 del SYSTEM_PROMPT reescrita a "documentar lo transcrito" (sin diagnosticos automaticos ni tratamientos sugeridos; fallbacks "Impresion diagnostica/Plan sintomatico a evaluar por el medico").
+- **A2/A4 README BackEnd**: "81→83 pruebas" + filas de los 2 PATCH + `pacientes/{id}/consultas`.
+- **Tests**: `tests/unit/test_prioridad7.py` (8 tests) → **91/91**. E2E: secciones 1c-1f (HU16 sin datos → literal · datos validos → paso 2 · HU17 gating + check `.consentimiento` · HU02 literal microfono).
+- **Docs**: METRICAS §6 (M1/M2) · MATRIZ (HU10, HU17, metricas Tabla 10, "Cerrados 28/12") · contextos ×2.
+- Triada: pytest **91/91** · ng build limpio · E2E **5/5**. **Backlog sin aprobar**: UX M1-M6/G1-G7 · Standards A1/A3/B1-B23 · Spec H3-H9/H11 · scope creep (RAG, FHIR-edit, directorio).
 
 ### Fuera de alcance (documentar como valor agregado en la defensa)
 RAG - editor FHIR - busqueda por DNI - metrica Volumen - backup Drive manual - chips de dudas - dashboard agrupado - benchmarks.
