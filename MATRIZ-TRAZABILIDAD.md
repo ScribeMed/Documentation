@@ -1,6 +1,6 @@
 # ScribeMed — Matriz de Trazabilidad: Tesis ↔ Implementación
 
-- **Fecha**: 19/12/2026 · **Última actualización**: 28/12/2026 (Prioridad 7 — re-auditoría Spec: métricas Tabla 10, R01, HU10/HU17)
+- **Fecha**: 19/12/2026 · **Última actualización**: 28/12/2026 (Prioridad 7 — re-auditoría Spec: métricas Tabla 10, R01, HU10/HU17 + UX M1–M6)
 - **Fuente**: `TI_Jave_Alejandro_Espinoza_Kevin.docx` (objetivos, 30 HU, épicas, cronograma, métricas, exclusiones)
 - **Leyenda**: ✅ cumplido · ⚠️ parcial · ❌ no cumplido
 
@@ -184,6 +184,12 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 - ~~HU17 literal~~ — **hecho**: checkbox movido al **paso 2**; "Iniciar grabación" deshabilitado + literal del criterio hasta marcar; al pulsar registra la aceptación vía `PATCH /consultas/{id}`
 - ~~HU12 acotado al prompt~~ *(H12)* — **hecho**: regla 1 declara ScribeMed "herramienta de documentación" (sin diagnósticos automáticos ni tratamientos sugeridos) y la regla 2 documenta lo expresado por el médico
 - ~~A2/A4 README BackEnd~~ — **hecho**: "83 pruebas" (antes 81) + filas `PATCH /consultas/{id}`, `PATCH /consultas/{id}/transcripcion` y `GET /pacientes/{id}/consultas`
+- ~~UX M1 consulta sin retorno~~ — **hecho**: miga `← Volver al panel` en la cabecera de `/consultas/:id` (mismo patrón que la ficha del paciente)
+- ~~UX M2 paso 2 sin salida~~ — **hecho**: botón **"Cancelar consulta"** en el paso 2 de `/grabacion` (confirma si ya hay audio en curso; la consulta queda pendiente)
+- ~~UX M3 consulta pendiente sin acciones~~ — **hecho**: los 3 estados vacíos (Transcripción/Historia/FHIR) ofrecen **"Ir a Nueva consulta"** + **"Volver al panel"**
+- ~~UX M4 criterio confuso en la búsqueda~~ — **hecho**: se conserva el literal HU14 y se añade debajo *"Ningún paciente coincide con «criterio»"*
+- ~~UX M5 404 sin salida~~ — **hecho**: si la carga falla con 404 → *"Consulta no encontrada"* + **"Volver al panel"** (sin reintento inútil); otros errores → reintento HU04 + volver al panel
+- ~~UX M6 tablas sin paginar~~ — **hecho**: paginación en bloques de 50 con contador "Mostrando X de Y" + **"Mostrar más"** en `/pacientes` (509 filas), accesos y usuarios de `/admin` (755); listas ordenadas con lo más reciente primero
 - **Recuentos**: **91 tests unitarios** (83 + 8 nuevos en `test_prioridad7.py`) + **5 E2E Playwright**
 
 ### 🟢 Baja prioridad

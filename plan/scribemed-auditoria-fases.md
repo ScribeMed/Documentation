@@ -71,7 +71,8 @@ Re-auditoria (27/12, 3 sub-agentes sobre PDF de 378 pag.): Spec 19✅/11⚠️/0
 - **A2/A4 README BackEnd**: "81→83 pruebas" + filas de los 2 PATCH + `pacientes/{id}/consultas`.
 - **Tests**: `tests/unit/test_prioridad7.py` (8 tests) → **91/91**. E2E: secciones 1c-1f (HU16 sin datos → literal · datos validos → paso 2 · HU17 gating + check `.consentimiento` · HU02 literal microfono).
 - **Docs**: METRICAS §6 (M1/M2) · MATRIZ (HU10, HU17, metricas Tabla 10, "Cerrados 28/12") · contextos ×2.
-- Triada: pytest **91/91** · ng build limpio · E2E **5/5**. **Backlog sin aprobar**: UX M1-M6/G1-G7 · Standards A1/A3/B1-B23 · Spec H3-H9/H11 · scope creep (RAG, FHIR-edit, directorio).
+- **UX M1–M6 (aprobados 28/12)**: M1 miga "Volver al panel" en `/consultas/:id` · M2 boton "Cancelar consulta" en el paso 2 (confirma si hay audio) · M3 acciones "Ir a Nueva consulta"/"Volver al panel" en los 3 estados vacios de consulta pendiente · M4 literal HU14 + aclaracion del criterio en la busqueda vacia · M5 404 -> "Consulta no encontrada" + "Volver al panel" (sin reintento inutil) · M6 paginacion de 50 con contador en `/pacientes` (509 filas), accesos y usuarios de `/admin` (755), listas con lo mas reciente primero.
+- Triada: pytest **91/91** · ng build limpio · E2E **5/5**. **Backlog sin aprobar**: UX G1-G7 · Standards A1/A3/B1-B23 · Spec H3-H9/H11 · scope creep (RAG, FHIR-edit, directorio).
 
 ### Fuera de alcance (documentar como valor agregado en la defensa)
 RAG - editor FHIR - busqueda por DNI - metrica Volumen - backup Drive manual - chips de dudas - dashboard agrupado - benchmarks.
