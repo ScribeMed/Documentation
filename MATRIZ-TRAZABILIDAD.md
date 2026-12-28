@@ -1,6 +1,6 @@
 # ScribeMed — Matriz de Trazabilidad: Tesis ↔ Implementación
 
-- **Fecha**: 19/12/2026 · **Última actualización**: 25/12/2026 (Prioridad 6 — corrección de hallazgos de re-auditoría Spec/Standards/UX)
+- **Fecha**: 19/12/2026 · **Última actualización**: 28/12/2026 (Prioridad 7 — re-auditoría Spec: métricas Tabla 10, R01, HU10/HU17)
 - **Fuente**: `TI_Jave_Alejandro_Espinoza_Kevin.docx` (objetivos, 30 HU, épicas, cronograma, métricas, exclusiones)
 - **Leyenda**: ✅ cumplido · ⚠️ parcial · ❌ no cumplido
 
@@ -55,11 +55,11 @@
 | HU06 | NER devuelve JSON categorizado; 0 entidades no rompe el flujo | `GET /entidades`; consulta 2 (ruido) → 0 entidades OK |
 | HU07 | Resaltado visual de entidades con colores | `<span class="ent-...">` + leyenda de chips; entidades fuera de rango se omiten |
 | HU09 | Filtrado de ruido conversacional | **Regla 7** del `SYSTEM_PROMPT` en `core/generate.py`: saludos, agradecimientos y trivialidades se descartan antes de estructurar *(25/12)* |
-| HU10 | Secciones en bloques/tarjetas etiquetadas | 8 tarjetas: motivo, síntomas, antecedentes, examen, **diagnóstico**, tratamiento, seguimiento, alergias; si el JSON no trae ninguna clave de sección → fallback a **"Resumen Clínico"** + aviso *"Formato de secciones no reconocido"* *(25/12)* |
+| HU10 | Secciones en bloques/tarjetas etiquetadas | 8 tarjetas: motivo, síntomas, antecedentes, examen, **diagnóstico**, tratamiento, seguimiento, alergias; si el LLM responde en párrafo único (sin JSON de secciones) el backend guarda `{"resumen": texto}` y la vista muestra **"Resumen Clínico"** + aviso *"Formato de secciones no reconocido"* + botón **"Reintentar generación"** *(28/12, rama antes muerta)* |
 | HU14 | Buscar consultas por paciente con mensaje de vacío | `/pacientes` = **"Historial de Consultas"** con buscador (nombre/apellido/DNI), **Enter confirma la búsqueda** y sin coincidencias muestra *"No se encontraron consultas previas para el criterio de búsqueda ingresado"* *(25/12)* |
 | HU15 | PDF se genera y descarga; error notificado | `GET /consultas/{id}/pdf` + botón con mensaje de error (clase `error`, separada del éxito) |
 | HU16 | Registro de datos de paciente con validación de obligatorios | Form reactivo (validators) + patrón DNI/sexo; el botón del paso 1 es **"Continuar"** (crea paciente/consulta sin arrancar el audio) *(25/12)* |
-| HU17 | **Consentimiento informado** que habilite el avance | Checkbox `consent` (`requiredTrue`) + columna `consultas.consentimiento` + backend rechaza audio con 409 sin consentimiento |
+| HU17 | **Consentimiento informado** que habilite el avance | Checkbox en el **paso 2** (justo antes de capturar): sin marcar → botón **"Iniciar grabación"** deshabilitado + literal *"Se requiere consentimiento del paciente para iniciar la captura de audio"*; al marcarlo se habilita y al pulsar se registra la aceptación (`PATCH /consultas/{id}`) + columna `consultas.consentimiento` + backend rechaza audio con 409 sin consentimiento *(28/12)* |
 | HU18 | Estados visibles por etapa + estado de error | Steps `paciente→grabacion→transcribiendo→resultado→generando→historia` + badges |
 | HU19 | Reintentar procesamiento conservando información | Botón re-ejecuta sin perder transcripción/entidades; **contador de intentos**: 2.º fallo consecutivo muestra *"No fue posible completar el procesamiento, intente nuevamente más tarde"* y el botón pasa a decir **"Reintentar"** (grabación y pestaña Historia) *(25/12)* |
 | HU23 | Admin crea usuarios y **permisos aplicados por rol** | `require_role()` activo en escritura clínica (→ 403 *"No cuenta con permisos..."*); **registro solo-admin**: `POST /auth/register` exige token de admin → 403 literal *"No cuenta con permisos para realizar esta acción"* para anónimos y médicos; sin ruta pública `/register` en el FrontEnd *(25/12)* |
@@ -113,8 +113,8 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 | Cumplimiento de HU | HU aceptadas / 30 | ✅ **97% pleno / 100% con parciales** *(Prioridad 6, 25/12)* |
 | WER transcripción ASR | sust+ins+del / palabras | ✅ **5.3%** (12/228, 5 clips TTS Sabina es-MX, `scripts/wer/`) — objetivo <15% |
 | F1-score NER | 2·P·R/(P+R) | ✅ **100.0%** (31/31; 82.4% antes de ampliar vocabulario) — objetivo >85% |
-| Completitud del registro | campos completos / obligatorios | ✅ cualitativo (8/8 campos típicamente poblados) |
-| Tasa de corrección médica | campos editados / generados | ✅ medible vía PUT `/fhir` + `audit_log` con diff |
+| Completitud del registro | campos completos / obligatorios × 100 | ✅ **calculada en el panel** (`GET /admin/metricas` → `calidad.completitud_registro_pct`, tarjeta "Calidad del registro") *(28/12)* |
+| Tasa de corrección médica | campos editados / generados × 100 | ✅ **calculada en el panel** (`calidad.tasa_correccion_pct`; numerador `audit_log`, denominador campos con valor de las historias) *(28/12)* |
 | Tiempo promedio de procesamiento | suma tiempos / consultas | ✅ **medido**: audio 1.4s/14s · historia **22.5s** (caliente) |
 | SUS usabilidad | encuesta a médicos | ❌ **no aplica aún** (requiere pruebas con médicos) |
 
@@ -175,6 +175,16 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 - ~~D3 services duplicados~~ — **hecho**: `createPatient`/`PatientCreate` movidos de `consulta.service.ts` a `paciente.service.ts`
 - ~~D1/D2 estándares~~ — **hecho**: MATRIZ actualizada (este documento), README FrontEnd sin registro público y con servicios D3, README BackEnd con nota de registro solo-admin
 - **Recuentos**: **83 tests unitarios** (81 + 2 nuevos: filtro HU24 y purga de huérfanos HU05) + **5 E2E Playwright**
+
+### ✅ Cerrados el 28/12/2026 (Prioridad 7 — re-auditoría Spec: Tabla 10, R01, HU10/HU17)
+- ~~M1 completitud del registro~~ — **hecho**: `GET /admin/metricas` → `calidad.completitud_registro_pct` (campos obligatorios HU20 con valor / total × 100) + tarjeta "Calidad del registro" en `/admin`
+- ~~M2 tasa de corrección médica~~ — **hecho**: `calidad.tasa_correccion_pct` (hojas del diff de `audit_log` / campos clínicos con valor de las historias × 100) + tarjeta en `/admin`
+- ~~M3/R01 corrección de la transcripción~~ — **hecho**: `PATCH /consultas/{id}/transcripcion` (medico/admin; vacío → 400; `pendiente` → `transcrita`) + botón **"Editar transcripción"** en la pestaña Transcripción con Aplicar/Cancelar y refresco de entidades NER
+- ~~HU10 rama muerta~~ — **hecho**: `FormatoNoReconocido` en el pipeline → el router persiste `{"resumen": texto}` (consulta sigue `transcrita`, sin Bundle) y la vista lo renderiza como **"Resumen Clínico"** con el aviso + **"Reintentar generación"**; control con JSON válido → 200 + `estructurada`
+- ~~HU17 literal~~ — **hecho**: checkbox movido al **paso 2**; "Iniciar grabación" deshabilitado + literal del criterio hasta marcar; al pulsar registra la aceptación vía `PATCH /consultas/{id}`
+- ~~HU12 acotado al prompt~~ *(H12)* — **hecho**: regla 1 declara ScribeMed "herramienta de documentación" (sin diagnósticos automáticos ni tratamientos sugeridos) y la regla 2 documenta lo expresado por el médico
+- ~~A2/A4 README BackEnd~~ — **hecho**: "83 pruebas" (antes 81) + filas `PATCH /consultas/{id}`, `PATCH /consultas/{id}/transcripcion` y `GET /pacientes/{id}/consultas`
+- **Recuentos**: **91 tests unitarios** (83 + 8 nuevos en `test_prioridad7.py`) + **5 E2E Playwright**
 
 ### 🟢 Baja prioridad
 1. HU08 timeout ~20 s (hoy 300 s, documentado en ADR/§6.5) · Docker completo · SUS con médicos reales · validación móvil (app responsiva parcial)

@@ -151,13 +151,28 @@ Justificación de la calibración: la tesis plantea 20 s como valor de ejemplo (
 
 ---
 
-## 6. Resumen
+## 6. Calidad del registro clínico (M1/M2)
+
+La Tabla 10 define dos métricas de calidad que calcula el propio panel (`GET /api/v1/admin/metricas`, bloque `calidad`; tarjeta **"Calidad del registro"** en `/admin`):
+
+| Métrica (Tabla 10) | Fórmula | Implementación |
+|---------------------|---------|----------------|
+| **Completitud del registro clínico** (M1) | (Campos clínicos completos / Total de campos obligatorios) × 100 | % de los campos obligatorios de HU20 (`motivo_consulta`, `diagnostico`, `tratamiento`) con valor, sobre todas las historias del periodo |
+| **Tasa de corrección médica** (M2) | (Campos editados por el médico / Total de campos generados por IA) × 100 | Numerador: hojas del diff de `audit_log` (HU13). Denominador: campos clínicos con valor (8 campos de la historia) de las historias del periodo |
+
+Sin historias en el periodo ambos valores son `null` y la tarjeta muestra "—". Reproducción: `.\.venv\Scripts\python.exe -m pytest tests/unit/test_prioridad7.py -q`.
+
+---
+
+## 7. Resumen
 
 | Métrica (Tabla 10) | Fórmula | Resultado |
 |---------------------|---------|-----------|
 | WER transcripción ASR | (S+I+D)/palabras_ref | ✅ **5.3%** (12/228, 5 clips TTS) — objetivo <15% |
 | F1-score NER | 2·P·R/(P+R) | ✅ **100.0%** (31/31; primera medición 82.4% antes de ampliar vocabulario) — objetivo >85% |
 | SUS | encuesta a médicos | ❌ no aplica aún (requiere usuarios) |
-| Cumplimiento de HU | HU aceptadas/30 | ✅ **80% pleno** (24/30) · **97% con parciales** *(Opción C 20/12)* |
+| Cumplimiento de HU | HU aceptadas/30 | ✅ **97% pleno** (29/30) · **100% con parciales** *(Prioridad 6, 25/12)* |
 | Señales de confianza (HU22) | heurísticas documentadas | ✅ 3 señales operativas (ASR < −1.0, dudas LLM, origen NER) — umbrales sin calibrar con datos reales |
 | Tiempo de procesamiento | suma tiempos/consultas | ✅ audio 1.4s/14s · historia 22.5s (caliente) |
+| Completitud del registro (M1) | completos/obligatorios × 100 | ✅ calculada en el panel (`calidad.completitud_registro_pct`) *(28/12)* |
+| Tasa de corrección médica (M2) | editados/generados × 100 | ✅ calculada en el panel (`calidad.tasa_correccion_pct`) *(28/12)* |

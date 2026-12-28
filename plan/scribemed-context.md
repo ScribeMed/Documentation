@@ -1,7 +1,7 @@
 ﻿# ScribeMed - Contexto de Proyecto (Documento de Continuidad)
 
 > **Proposito:** Este documento permite retomar el proyecto ScribeMed desde cualquier sesion nueva de OpenCode.
-> **Ultima actualizacion:** 27 de diciembre de 2026 (Prioridad 6 completada)
+> **Ultima actualizacion:** 28 de diciembre de 2026 (Prioridad 7 completada — re-auditoria Spec: Tabla 10, R01, HU10/HU17)
 > **Como usarlo:** Pega este archivo o su ruta en una nueva sesion y di "continua el proyecto ScribeMed segun el contexto".
 
 ---
@@ -387,10 +387,21 @@ Correccion de los 40 hallazgos de la re-auditoria (ejes Spec/Standards de la ski
 - **Docs**: MATRIZ-TRAZABILIDAD reescrita (**29/30 ✅, 1/30 ⚠️ HU08, 0 ❌ → 97%/100%/98%**), README FrontEnd (sin registro, D3 services), README BackEnd (registro solo-admin).
 - Commits: BackEnd `fix:`/`feat:` · FrontEnd · Documentation (ver seccion 5).
 
+### ✅ Prioridad 7 — bloque de sustentacion (completada 28/12/2026)
+
+Bloque aprobado "antes de la sustentacion" de la re-auditoria Spec (metrics Tabla 10 + R01 + HU10/HU17 + H12 + A2). El resto (UX M1–M6/G1–G7, Standards A1/A3/B1–B23, Spec H3–H9/H11, scope creep) queda como backlog sin aprobar.
+
+- **BackEnd** (`d8886ac` pendiente de push): `generate.py` — regla 2 del `SYSTEM_PROMPT` reescrita (H12: documentar lo transcrito, sin diagnosticos automaticos ni tratamientos sugeridos) + clase `FormatoNoReconocido` (HU10 rama muerta); `consultas.py` — `PATCH /consultas/{id}` (consentimiento HU17) + `PATCH /consultas/{id}/transcripcion` (R01: rol medico/admin, 400 vacio *"La transcripción no puede quedar vacía"*, `pendiente`→`transcrita`) + rama `except FormatoNoReconocido` en `generate_historia_endpoint` (persiste `{"resumen": texto}`, status historia `borrador`, consulta `transcrita`); `admin.py` — bloque `calidad` en `GET /admin/metricas`: **M1** `completitud_registro_pct` (campos obligatorios HU20 con valor / total × 100) y **M2** `tasa_correccion_pct` (hojas del diff de `audit_log` / campos clinicos con valor × 100, sin cap); `README.md` — "83 pruebas" + filas de los 2 PATCH.
+- **FrontEnd**: `grabacion` — consentimiento (HU17) movido al **paso 2**: sin marcar → "Iniciar grabacion" deshabilitado + literal *"Se requiere consentimiento del paciente para iniciar la captura de audio"*; al pulsar registra la aceptacion via `updateConsulta({consentimiento:true})` y luego `audio.start()` (HU02); "Continuar" (paso 1) se gates solo por datos (HU16, rama `pacienteExistente()` exenta); `consulta-detalle` — editor de transcripción (R01: "Editar transcripción" → textarea Aplicar/Cancelar + recarga de entidades NER), HU10: `{"resumen"}` se renderiza como "Resumen Clínico" + aviso + botón **"Reintentar generación"**; `consulta.service` — `updateConsulta`/`updateTranscripcion`; `admin` — tarjeta **"Calidad del registro"** (M1 + M2).
+- **Tests**: nuevo `tests/unit/test_prioridad7.py` (8 tests: R01 ×3, HU17 ×2, M1/M2 ×1, HU10 ×2) → **91/91**.
+- **E2E**: secciones 1c–1f reescritas (HU16 sin datos → literal; datos válidos → paso 2; HU17 deshabilitado + literal → check `.consentimiento` → habilitado; HU02 literal de micrófono).
+- **Docs**: METRICAS.md (seccion 6 M1/M2 + resumen) · MATRIZ-TRAZABILIDAD (fecha, HU10, HU17, metricas Tabla 10, seccion "Cerrados 28/12").
+- **Triada verde**: pytest **91/91** · `ng build` limpio · E2E **5/5**.
+
 ### Estado final
 
-1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ ✅ · 4. ~~Prioridad 4 — HU25/26/30/23~~ ✅ · 5. ~~Prioridad 5 — Standards~~ ✅ · 6. ~~Prioridad 6 — re-auditoria Spec/Standards/UX~~ ✅.
-- **Las 6 prioridades del plan de correcciones estan completas.** Triada verde: pytest **83/83** · `ng build` limpio · E2E **5/5**.
+1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ ✅ · 4. ~~Prioridad 4 — HU25/26/30/23~~ ✅ · 5. ~~Prioridad 5 — Standards~~ ✅ · 6. ~~Prioridad 6 — re-auditoria Spec/Standards/UX~~ ✅ · 7. ~~Prioridad 7 — bloque de sustentacion~~ ✅.
+- **Las 7 prioridades del plan de correcciones estan completas.** Triada verde: pytest **91/91** · `ng build` limpio · E2E **5/5**.
 
 ---
 
