@@ -1,4 +1,4 @@
-# ADR-006: Desviaciones respecto a la arquitectura de la tesis
+# ADR-0006: Desviaciones respecto a la arquitectura de la tesis
 
 - **Estado**: Aceptado
 - **Fecha**: 19/12/2026 (cierre de proyecto)
@@ -45,7 +45,7 @@ La tesis (Figura 6, "Arquitectura Lógica") especifica: API Gateway en **Node.js
 
 ### D4. Llama 3 → Qwen2.5 14B (ya documentado)
 
-Ver **ADR-005**: cambio justificado con benchmark de 9 modelos; en español médico Qwen2.5 superó a Llama 3.1-8B en calidad y velocidad.
+Ver **ADR-0005**: cambio justificado con benchmark de 9 modelos; en español médico Qwen2.5 superó a Llama 3.1-8B en calidad y velocidad.
 
 ## Conformidad conservada
 

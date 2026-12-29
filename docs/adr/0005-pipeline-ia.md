@@ -1,4 +1,4 @@
-# ADR-005: Pipeline de IA para generación de historia clínica (RAG + Qwen2.5 + FHIR)
+# ADR-0005: Pipeline de IA para generación de historia clínica (RAG + Qwen2.5 + FHIR)
 
 - **Estado**: Aceptado
 - **Fecha**: 19/12/2026 (Sprint 4)

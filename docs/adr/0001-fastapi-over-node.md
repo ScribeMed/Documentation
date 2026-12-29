@@ -9,7 +9,7 @@ La tesis original especifica una arquitectura de dos lenguajes: Node.js como API
 
 ## Decisión
 
-Usar **Python FastAPI como backend único**. Los módulos de IA (Whisper, MedSpacy, Qwen2.5) viven en el mismo proceso como paquetes Python (`BackEnd/ai/`), sin salto de red — ver ADR-006 D2.
+Usar **Python FastAPI como backend único**. Los módulos de IA (Whisper, MedSpacy, Qwen2.5) viven en el mismo proceso como paquetes Python (`BackEnd/ai/`), sin salto de red — ver ADR-0006 D2.
 
 ## Consecuencias
 

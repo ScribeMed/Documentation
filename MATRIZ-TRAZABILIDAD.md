@@ -11,7 +11,7 @@
 | Objetivo | Estado | Evidencia |
 |----------|--------|-----------|
 | **OG**: App web NLP para registro de información médica en consultas ambulatorias (Lima) | ✅ | Sistema completo: grabar → transcribir → estructurar → exportar |
-| **OE1**: Analizar técnicas, modelos y herramientas de NLP | ✅ | Benchmark de 9 modelos LLM (`scripts/bench_llm.py`, `bench_ctx.py`), ADR-005 |
+| **OE1**: Analizar técnicas, modelos y herramientas de NLP | ✅ | Benchmark de 9 modelos LLM (`scripts/bench_llm.py`, `bench_ctx.py`), ADR-0005 |
 | **OE2**: Diseñar app que identifique/extraiga síntomas, diagnósticos, tratamientos | ✅ | NER medspacy (~140 términos) + LLM con prompt anti-alucinación + resaltado en UI |
 | **OE3**: Desarrollar con pruebas de concepto | ✅ | **83 tests unitarios + 5 E2E Playwright** + E2E manual del pipeline completo |
 | **OE4**: Validar que extraiga y estructure correctamente (con métricas) | ✅ | **WER = 5.3%** y **F1 NER = 100%** (primera medición 82.4%) en `METRICAS.md`; SUS documentado como no aplica aún (requiere médicos) |
@@ -28,7 +28,7 @@
 | **Microservicios Python** separados (ASR/NER/LLM) | Paquete `ai/` modular en un servicio (monolito modular) | ⚠️ desviación |
 | **Whisper** ASR | faster-whisper 1.2.1 (GPU CUDA + fallback CPU) | ✅ |
 | **MedSpacy** NER | spaCy `es_core_news_sm` + medspacy TargetMatcher/Sectionizer | ✅ |
-| **Llama 3** LLM | **Qwen2.5 14B Q4_K_M** (benchmark superó a Llama 3.1-8B en español) | ⚠️ desviación (ADR-005) |
+| **Llama 3** LLM | **Qwen2.5 14B Q4_K_M** (benchmark superó a Llama 3.1-8B en español) | ⚠️ desviación (ADR-0005) |
 | **PostgreSQL** | PostgreSQL 16 (Docker `scribemed-db`) + JSONB | ✅ |
 | **Docker** orquestando todo el sistema | Solo PostgreSQL containerizado; `docker/` existe sin servicios completos | ⚠️ parcial |
 | Despliegue **On-Premise / privacidad** | Todo local (Ollama + ChromaDB + DB); sin envío a la nube | ✅ |
@@ -122,11 +122,11 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 
 ## 6. Desviaciones documentadas (requieren ADR o nota en tesis)
 
-1. **Node.js → FastAPI** como API Gateway único (Python) — ✅ documentado en **ADR-006**
-2. **Microservicios → monolito modular** `ai/` — ✅ documentado en **ADR-006**
-3. **Llama 3 → Qwen2.5 14B** — ✅ documentado en **ADR-005** con benchmarks
-4. **Docker parcial** (solo PostgreSQL) — ✅ documentado en **ADR-006**; containerizar queda como mejora
-5. **Timeout LLM 300 s** (no ~20 s de la tesis) — coherente con Qwen2.5 (~22.5 s en caliente); aviso de reintento con literal 504 y botón "Reintentar" *(nota 25/12)*
+1. **Node.js → FastAPI** como API Gateway único (Python) — ✅ documentado en **ADR-0006**
+2. **Microservicios → monolito modular** `ai/` — ✅ documentado en **ADR-0006**
+3. **Llama 3 → Qwen2.5 14B** — ✅ documentado en **ADR-0005** con benchmarks
+4. **Docker parcial** (solo PostgreSQL) — ✅ documentado en **ADR-0006**; containerizar queda como mejora
+5. **Timeout LLM 180 s** (no ~20 s de la tesis; primer token a 20 s) — coherente con Qwen2.5 (~22.5 s en caliente); aviso de reintento con literal 504 y botón "Reintentar" *(nota 25/12; H5 cerrado como desviación 29/12)*
 
 ---
 
@@ -137,7 +137,7 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 - ~~HU23 `require_role()`~~ — **hecho** (escritura clínica restringida + admin protegido en `/register` + 6 tests)
 - ~~HU28 descarga JSON/FHIR~~ — **hecho** (botón + verificación E2E)
 - ~~OE5 PLAN-CONTINUIDAD.md~~ — **hecho** (documento entregable)
-- ~~ADR-006 desviaciones~~ — **hecho** (Node.js/microservicios/Docker)
+- ~~ADR-0006 desviaciones~~ — **hecho** (Node.js/microservicios/Docker)
 
 ### ✅ Cerrados el 19/12/2026 (validación clínica + auditoría + métricas)
 - ~~HU20 campos obligatorios~~ — **hecho** (`POST /historias/{id}/confirmar` + botón "Guardar y Confirmar" + 4 tests + E2E)

@@ -10,14 +10,17 @@ Proyecto de tesis de bachillerato — Universidad Peruana de Ciencias Aplicadas 
 Documentation/
 ├── README.md               # Este archivo
 ├── GLOSSARY.md             # Glosario: términos médicos, técnicos y del proyecto
+├── MATRIZ-TRAZABILIDAD.md  # Matriz HU ↔ código ↔ evidencia (30 HU)
+├── METRICAS.md             # Métricas de la tesis (Tabla 10, objetivos)
+├── GUIA-USUARIO.md         # Guía de usuario paso a paso
+├── PLAN-CONTINUIDAD.md     # Entregable OE5: continuidad del proyecto
+├── ACCESIBILIDAD-W3C.md    # Checklist WCAG 2.2 AA con evidencia axe-core
 ├── docs/
-│   └── adr/                # Architecture Decision Records (decisiones de arquitectura)
-├── guides/                 # Guías de usuario, desarrollo y despliegue
-├── api/
-│   └── openapi.yaml        # Documentación de la API (generada por FastAPI)
+│   └── adr/                # ADR-0001 … ADR-0006 (decisiones de arquitectura)
 └── plan/
-    ├── scribemed-project-plan.md   # Plan completo del proyecto (6 sprints)
-    └── scribemed-context.md        # Documento de continuidad de contexto
+    ├── scribemed-project-plan.md      # Plan completo del proyecto (6 sprints)
+    ├── scribemed-context.md           # Documento de continuidad de contexto
+    └── scribemed-auditoria-fases.md   # Registro de auditorías por fases
 ```
 
 ## Enlaces rápidos
@@ -25,6 +28,10 @@ Documentation/
 | Documento | Descripción |
 |-----------|-------------|
 | [GLOSSARY.md](GLOSSARY.md) | Términos médicos, técnicos y del proyecto |
+| [MATRIZ-TRAZABILIDAD.md](MATRIZ-TRAZABILIDAD.md) | Trazabilidad HU ↔ código ↔ evidencia |
+| [METRICAS.md](METRICAS.md) | Métricas de la tesis y su instrumentación |
+| [GUIA-USUARIO.md](GUIA-USUARIO.md) | Guía de usuario con flujo paso a paso |
+| [ACCESIBILIDAD-W3C.md](ACCESIBILIDAD-W3C.md) | Auditoría WCAG 2.2 AA (axe-core) |
 | [Plan del proyecto](plan/scribemed-project-plan.md) | Stack, cronograma, métricas y riesgos |
 | [Contexto de continuidad](plan/scribemed-context.md) | Estado del proyecto y decisiones tomadas |
 | [ADRs](docs/adr/) | Decisiones de arquitectura registradas |
@@ -32,16 +39,16 @@ Documentation/
 ## Stack tecnológico
 
 - **Frontend:** Angular
-- **Backend:** Python FastAPI (único backend)
+- **Backend:** Python FastAPI (único backend, monolito modular — ADR-0006)
 - **Base de datos:** PostgreSQL + JSONB
-- **IA:** Whisper.cpp (ASR) → MedSpacy (NER) → Qwen2.5 14B + RAG (ChromaDB)
-- **Despliegue:** Híbrido (IA local + backup cifrado en cloud), Docker
+- **IA:** faster-whisper (ASR) → MedSpacy (NER) → Qwen2.5 14B + RAG (ChromaDB)
+- **Despliegue:** Híbrido (IA local + backup en cloud), Docker parcial
 - **Auth:** JWT con roles
 
 ## Repositorios
 
 - [ScribeMed/FrontEnd](https://github.com/ScribeMed/FrontEnd) — Angular
-- [ScribeMed/BackEnd](https://github.com/ScribeMed/BackEnd) — FastAPI + microservicios de IA
+- [ScribeMed/BackEnd](https://github.com/ScribeMed/BackEnd) — FastAPI + módulos de IA
 - [ScribeMed/Documentation](https://github.com/ScribeMed/Documentation) — Este repositorio
 
 ## Estrategia Git

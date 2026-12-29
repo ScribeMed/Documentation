@@ -157,7 +157,7 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
       1. Flujo completo: registro UI -> login API (form-urlencoded, OAuth2PasswordRequestForm) -> paciente+consulta API -> subida WAV TTS (campo `file`) -> transcripcion con entidades resaltadas -> generar historia -> chips FHIR -> JSON Bundle valido (>=4 entries) -> descarga PDF (%PDF- >3000 bytes) -> ficha paciente -> dashboard
       2. Buscador de pacientes: login UI -> filtro DNI 12345678 -> 1 fila "Garcia" -> sin resultados
     - **Tests unitarios**: **19/19** (3 health + 5 NER + 7 FHIR + 4 PDF)
-    - **Docs**: `Documentation/GUIA-USUARIO.md` (guia completa con flujo paso a paso, estados, FAQ, troubleshooting) y `Documentation/ADR-005-pipeline-ia.md`
+    - **Docs**: `Documentation/GUIA-USUARIO.md` (guia completa con flujo paso a paso, estados, FAQ, troubleshooting) y `Documentation/docs/adr/0005-pipeline-ia.md`
     - **Gotchas E2E**: login es form-urlencoded (`form:` no `data:` en Playwright); DNI unico por ejecucion (`9`+timestamp); nombre en BD sin tilde ("Garcia"); modo estricto de Playwright exige localizadores unicos; `test-results/` en .gitignore
     - **Fixture**: `e2e/fixtures/consulta.wav` (TTS Windows Speech: "Buenos dias doctor, tengo dolor de cabeza...")
 15. **CIERRE DE BRECHAS vs TESIS — 4 quick wins** (19/12/2026):
@@ -165,7 +165,7 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
     - **HU17 consentimiento informado** (BackEnd `626aa13` + FrontEnd `2013de9`): FormControl `consent` (`requiredTrue`) + checkbox de atestación del médico (decisión del usuario: consentimiento verbal atestiguado, tesis literal), columna `consultas.consentimiento BOOLEAN` via ALTER TABLE en `init_db()`, backend rechaza `POST /audio` con **409** *"Se requiere consentimiento del paciente para iniciar la captura de audio"*
     - **HU23 roles reales**: `get_current_user_optional` + `/register` rechaza `role=admin` con **403** (solo admin sembrado lo crea — `SEED_ADMIN_USERNAME/PASSWORD` en .env, `_seed_admin()` en `init_db()`), `require_role(Role.medico, Role.admin)` en `POST /consultas/{id}/audio`, `POST /consultas/{id}/historia`, `PUT /historias/{id}/fhir` → enfermería solo lectura; 403 con texto exacto *"No cuenta con permisos para realizar esta acción"*
     - **HU28**: botón **⬇ Descargar .json** en pestaña FHIR (`descargarJson()` con validación previa del JSON)
-    - **Documentación**: `ADR-006-desviaciones-arquitectonicas.md` (Node.js→FastAPI, microservicios→monolito modular, Docker parcial), `PLAN-CONTINUIDAD.md` (**entregable OE5**), GUIA-USUARIO actualizada (pasos consentimiento + descarga JSON)
+    - **Documentación**: `docs/adr/0006-desviaciones-arquitectonicas.md` (Node.js→FastAPI, microservicios→monolito modular, Docker parcial), `PLAN-CONTINUIDAD.md` (**entregable OE5**), GUIA-USUARIO actualizada (pasos consentimiento + descarga JSON)
     - **Tests**: **28/28 unitarios** (`tests/unit/test_auth_roles.py` nuevos: 9 tests de roles+consentimiento) + **E2E 2/2 en 19.2s** con pasos HU17 (deshabilitado→marcar→habilitado) y HU28 (descarga .json valida)
     - **Gotchas**: uvicorn sin `--reload` → reiniciar tras cambiar código; PowerShell rompe JSON inline hacia curl → escribirlo en archivo temporal y `--data-binary @file`; `Invoke-WebRequest -Form` no da acceso a la respuesta de error en PS 5.1 → usar curl.exe
 16. **VALIDACION CLINICA + AUDITORIA + METRICAS WER — plan de 5 bloques** (19-20/12/2026):
