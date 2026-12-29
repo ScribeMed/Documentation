@@ -83,8 +83,9 @@ Plan consolidado aprobado por el usuario (Fases 0-5 + transversal). Recuperacion
 - **Fase 5 (Standards)**: A2 "83->91 pruebas" (4 archivos) · A5 endpoints `GET /consultas`, `POST /historias` (seed, **B1 revertido: 20 tests lo usan**) y `GET /health` en README BackEnd · A6 README Documentation veraz (estructura real, `faster_whisper`, monolito, sin `guides/` ni `openapi.yaml`) · A7 README FrontEnd `shared/` completo + 8 E2E · B2 literal 403 unificado en `core/errores.py` · B3 `shared/mensajes.ts` · B5 `shared/paginacion.ts` · B7 `shared/descarga.ts` · B9 timeouts nombrados (`TIMEOUT_PRECARGA_S` BE, `TIMEOUT_*_MS` FE) · B10 `shared/pendientes.ts` (clave `scribemed_pendiente_*` en una sola fuente) · B11 Python 3.10 (ADR-0006 D3) · B12 ADR-0005/0006 -> `docs/adr/` con numeracion 4 digitos · B13 `scripts/test_*` -> `scripts/demo_*` (referencias `fuente` actualizadas). Cierres documentados: B4, B6, B8.
 - **Triada**: pytest **91/91** · ng build limpio · E2E **8/8** (5 funcionales + 3 accesibilidad). **Backlog restante**: scope creep (RAG, FHIR-edit, directorio) · HU08 ⚠️ · SUS ❌ · cosméticos (404 consola 1a carga, "MEDICO ID 1", `/health` ruido externo).
 
-### Fuera de alcance (documentar como valor agregado en la defensa)
+### ✅ Fuera de alcance — documentado como valor agregado 29/12/2026
 RAG - editor FHIR - busqueda por DNI - metrica Volumen - backup Drive manual - chips de dudas - dashboard agrupado - benchmarks.
+→ **Cerrado**: sección **"8. Valor agregado (fuera de alcance de la tesis)"** en MATRIZ-TRAZABILIDAD.md con tabla de evidencia + guion de defensa (1 parrafo por feature).
 
 ---
 

@@ -201,7 +201,36 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 - ~~Fase 5 Standards A~~ — **hecho**: A2 "83→91 pruebas" en README BackEnd · A5 endpoints `GET /consultas`, `POST /historias` (seed) y `GET /health` documentados · A6 README de Documentation veraz (estructura real, `faster_whisper`, monolito) · A7 README FrontEnd con `shared/` completo y 8 E2E
 - ~~Fase 5 Standards B~~ — **hecho**: B2 literal 403 unificado (`core/errores.py`) · B3 `shared/mensajes.ts` · B5 `shared/paginacion.ts` · B7 `shared/descarga.ts` · B9 timeouts nombrados (BE `TIMEOUT_PRECARGA_S` + FE `TIMEOUT_*_MS`) · B10 `shared/pendientes.ts` · B11 Python 3.10 (ADR-0006 D3) · B12 ADR-0005/0006 movidos a `docs/adr/` con numeración 4 dígitos · B13 `scripts/test_*` → `scripts/demo_*`
 - ~~B1 documentado~~: `POST /historias` **no es endpoint muerto** — lo usan 20 tests como seed; se documenta en el README BackEnd como "alta de historia en borrador (seed de la suite)"
-- **Recuentos**: **91 tests unitarios** + **8 E2E Playwright** (5 funcionales + 3 accesibilidad) · triada verde (build limpio · pytest 91/91 · E2E 8/8)
+- ~~Cierre cosmético B1–B3~~ — **hecho**: favicon SVG inline (0 respuestas 404 en la 1.ª carga, verificado con Playwright) · cabecera de consulta con `medico_nombre` (joinedload) en vez de ID crudo · alias `GET /health` en la raíz (logs sin ruido 404) + 2 tests nuevos
+- **Recuentos**: **93 tests unitarios** + **8 E2E Playwright** (5 funcionales + 3 accesibilidad) · triada verde (build limpio · pytest 93/93 · E2E 8/8)
 
 ### 🟢 Baja prioridad
 1. HU08 timeout ~20 s (hoy 300 s, documentado en ADR/§6.5) · Docker completo · SUS con médicos reales · validación móvil (app responsiva parcial)
+
+---
+
+## 8. Valor agregado (fuera de alcance de la tesis)
+
+> Tratamiento del ***scope creep*** detectado en la re-auditoría del 27/12/2026: features implementados por iniciativa propia que **no están requeridos en la tesis**. No se eliminan (suman valor y están probados); se documentan aquí como valor agregado para responder en la sustentación con evidencia. *(Cerrado 29/12/2026)*
+
+| # | Feature | Evidencia |
+|---|---------|-----------|
+| 1 | **RAG (ChromaDB)** | `BackEnd/ai/rag/store.py` + `ai/rag/knowledge.json` (ejemplos few-shot + guías MINSA) + `retrieve()` en `ai/pipeline/generate.py` (`rag_top_k` configurable) + UI **"Fuentes RAG utilizadas"** en `grabacion.component.ts` |
+| 2 | **Editor FHIR** | `PUT /historias/{id}/fhir` (`api/routers/historias.py`) + `guardarFhir()` en `consulta-detalle` (JSON validado → estado `revision`, delta registrado en `audit_log` HU13) |
+| 3 | **Búsqueda por DNI** | Buscador de `/pacientes` por nombre/apellido/**DNI** (HU14) + assert E2E con DNI `12345678` |
+| 4 | **Métrica de Volumen** | Bloque `volumen` en `GET /admin/metricas` (consultas/historias/pacientes) + tarjetas en `/admin` (HU29) |
+| 5 | **Respaldo manual a Google Drive** | `POST /consultas/{id}/backup` + botón `backupDrive()` en la pestaña FHIR/PDF (503 explícito sin credenciales) |
+| 6 | **Chips de dudas (HU22)** | `confianza_asr` (banner), campo `dudas` del LLM (banner de revisión) y `confianza` por entidad (chips ⚠ alta/baja) |
+| 7 | **Dashboard agrupado** | 2.ª consulta de paciente existente reutiliza el paciente + aviso *"Se reutilizó el paciente existente con ese DNI"* (G7) |
+| 8 | **Benchmark de 9 modelos LLM** | `scripts/bench_llm.py` + `scripts/bench_ctx.py` → resultados en **ADR-0005** (Qwen2.5 superó a Llama 3.1-8B en español médico) |
+
+### Guion de defensa (respuesta a *"esto no estaba en la tesis, ¿por qué está aquí?"*)
+
+1. **RAG.** El LLM no genera de memoria: recuperamos desde ChromaDB los fragmentos más relevantes de un corpus de ejemplos clínicos y guías MINSA, y los inyectamos en el prompt. Reduce alucinaciones y la UI muestra **"Fuentes RAG utilizadas"** para que el médico audite de dónde salió cada recomendación. Refuerza el OE2 (extraer información confiable) aunque los criterios HU no lo exijan.
+2. **Editor FHIR.** El Bundle FHIR R4 puede corregirse a nivel de recurso desde la pestaña FHIR; el backend valida el JSON, lo persiste y registra el delta en la auditoría (HU13). Es la pieza que hace **interoperable** el resultado con sistemas de salud — algo que la tesis solo enuncia en el marco teórico.
+3. **Búsqueda por DNI.** En la práctica clínica peruana el DNI es el identificador único del paciente; el buscador del HU14 lo acepta junto a nombre y apellido. Es una extensión natural del criterio, cubierta por assert E2E.
+4. **Métrica de Volumen.** Además de la calidad (Tabla 10), el panel admin muestra el volumen total de consultas/historias/pacientes para dimensionar la adopción real del sistema. Es una métrica **operativa** de gestión, no una métrica de la tesis.
+5. **Respaldo a Google Drive.** El PDF de la historia puede subirse manualmente a Drive como respaldo externo (complementa el backup programado HU30). Es opcional y se desactiva con 503 explícito si no hay credenciales — nunca interrumpe el flujo clínico.
+6. **Chips de dudas.** El HU22 pide "señales de baja confianza"; las materializamos en tres indicadores concretos —confianza ASR, dudas del LLM y origen de cada entidad— visibles antes de confirmar. Es la versión auditable y accionable del criterio.
+7. **Dashboard agrupado.** Crear una consulta con un DNI ya existente reutiliza el paciente y lo avisa explícitamente, evitando **duplicados del expediente** — precisamente el problema de fragmentación que motiva la tesis.
+8. **Benchmark de modelos.** Para elegir el LLM ejecutamos un benchmark de 9 modelos en español médico (calidad + latencia): Qwen2.5 14B superó a Llama 3.1-8B y quedó en ADR-0005. Da al OE1 **evidencia empírica** además de la revisión bibliográfica.
