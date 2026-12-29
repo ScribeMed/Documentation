@@ -1,7 +1,7 @@
 ﻿# ScribeMed - Contexto de Proyecto (Documento de Continuidad)
 
 > **Proposito:** Este documento permite retomar el proyecto ScribeMed desde cualquier sesion nueva de OpenCode.
-> **Ultima actualizacion:** 28 de diciembre de 2026 (Prioridad 7 completada — re-auditoria Spec: Tabla 10, R01, HU10/HU17 + UX M1-M6)
+> **Ultima actualizacion:** 29 de diciembre de 2026 (Fase final pre-sustentacion — Fases 1-5 completas: contraseña, UX G1-G7, WCAG 2.2 AA, Spec H3-H13, Standards A/B)
 > **Como usarlo:** Pega este archivo o su ruta en una nueva sesion y di "continua el proyecto ScribeMed segun el contexto".
 
 ---
@@ -399,10 +399,23 @@ Bloque aprobado "antes de la sustentacion" de la re-auditoria Spec (metrics Tabl
 - **UX M1-M6** (FrontEnd): M1 miga "Volver al panel" en `/consultas/:id` · M2 boton "Cancelar consulta" en el paso 2 de `/grabacion` (confirm si hay audio) · M3 "Ir a Nueva consulta"/"Volver al panel" en los 3 estados vacios de consulta pendiente · M4 literal HU14 + "Ningun paciente coincide con «criterio»" · M5 404 -> "Consulta no encontrada" + "Volver al panel" (otros errores: reintento HU04 + volver) · M6 paginacion de 50 con "Mostrando X de Y" + "Mostrar mas" en `/pacientes` y tablas de `/admin`, listas con lo mas reciente primero.
 - **Triada verde**: pytest **91/91** · `ng build` limpio · E2E **5/5**.
 
+### ✅ Fase final pre-sustentacion — Fases 1-5 (completada 29/12/2026)
+
+Plan consolidado aprobado por el usuario ("procede"/"continua"), ejecutado sin volver a preguntar. Recuperacion de detalle con 2 sub-agentes read-only (Spec H3-H9/H11/H13 · Standards A2/A5/A6/A7 + B1-B13; H1/H2/H12 y A4 confirmados cerrados).
+
+- **Fase 1 (contraseña)**: toggle "Mostrar/ocultar" en Login y en Crear usuario (`/admin`) con `aria-pressed` + assert E2E. Commit FE `58a2c44`.
+- **Fase 2 (UX G1-G7)**: G1 tildes · G2 aviso de consentimiento informativo (literal HU17 en tono informativo, dashed) · G3 rol "Medico"/"Administrador" · G4 cajon movil con boton de cierre **dentro** del cajon (`.shell.open .drawer-close`; z-index inutil porque la topbar crea stacking context z-30 < sidebar z-40) · G5 `.alert-error` global en `styles.css` · G6 "Nueva consulta" sin duplicar en el panel · G7 aviso "Se reutilizo el paciente existente con ese DNI". Commit FE `b2eb518`.
+- **Fase 3 (W3C/WCAG 2.2 AA)**: `axe-core` + `e2e/accesibilidad.spec.ts` (login, 4 pantallas admin, reflow 320px) -> **0 violaciones**; fixes `--ink-500` #64748b->#5d6a7f, skip-link + `<main id="contenido-principal" tabindex="-1">`, `role="alert"` en errores condicionales de 6 componentes; doc `ACCESIBILIDAD-W3C.md`. Commits FE `2391505`, Docs `e009a8a`. **E2E 5/5 -> 8/8**.
+- **Fase 4 (Spec)**: H3/HU14 Enter con coincidencia unica (DNI `12345678`) -> ficha del paciente con "Consultas (" (assert E2E) · H4/HU12 guardado local solo si `localStorage.setItem` tuvo exito · H7/HU29 `sinDatos` exige solo `m.volumen.historias === 0` · H8/HU18 backend `status="error_procesamiento"` + literal "Error en el procesamiento" via `shared/estados.ts` (`estadoConsultaTexto`) + badge danger en consulta-detalle/paciente-detalle/dashboard + `test_hu08_timeout.py` · H11/HU05 verificacion `exists()` tras `unlink` (si persiste -> ruta huerfano) · H13/HU10 `<h3 class="grupo-titulo">Anamnesis</h3>` (CSS grid-column 1/-1). **Cierres documentados**: H5 (timeout 180s vs "ej. 20s"; primer token 20s) · H6 (placeholders HU20 vs campos vacios) · H9 ("redireccion" = estado actualizado). Commits FE `07ad5c4`, BE `b332278`.
+- **Fase 5 (Standards)**: A2 "83->91 pruebas" (README BackEnd, 2 sitios + docs) · A5 endpoints `GET /consultas`, `POST /historias` (seed: **B1 revertido, 20 tests lo usan**) y `GET /health` documentados · A6 README Documentation veraz (estructura real con MATRIZ/METRICAS/GUIA/ACCESIBILIDAD, `faster_whisper`, monolito, sin `guides/` ni `openapi.yaml`) · A7 README FrontEnd `shared/` completo (`errores/estados/resaltado/mensajes/paginacion/descarga/pendientes`) + 8 E2E · B2 literal 403 unificado en `core/errores.py` (`MSG_SIN_PERMISOS`) · B3 `shared/mensajes.ts` (`MSG_HISTORIA_GUARDADA`) · B5 `shared/paginacion.ts` (`PAGE_SIZE`) · B7 `shared/descarga.ts` (`descargarBlob`) · B9 timeouts nombrados (BE `TIMEOUT_PRECARGA_S=900`, FE `TIMEOUT_GENERACION_MS`/`TIMEOUT_BACKUP_MS`) · B10 `shared/pendientes.ts` (clave `scribemed_pendiente_*` en una sola fuente) · B11 Python 3.10 (ADR-0006 D3) · B12 ADR-0005/0006 -> `docs/adr/0005-*/0006-*` con numeracion 4 digitos (refs actualizadas en MATRIZ, ADR-0001, contexto) · B13 `scripts/test_*` -> `scripts/demo_*` (refs `fuente` en `scripts/ner/*.json`). Cierres documentados: B4, B6, B8. Commits FE `d9d4e2f`, BE `9004a77`, Docs `1712722`.
+- **Triada verde**: pytest **91/91** · `ng build` limpio (sin warnings) · E2E **8/8** (5 funcionales + 3 accesibilidad).
+- **Docs**: MATRIZ-TRAZABILIDAD (fecha, OE3 91+8, HU05/09/10/12/14/18/29, desviaciones ADR-0005/0006, seccion "Cerrados 29/12") · `plan/scribemed-auditoria-fases.md` (seccion Fase final) · READMEs ×3.
+
 ### Estado final
 
-1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ ✅ · 4. ~~Prioridad 4 — HU25/26/30/23~~ ✅ · 5. ~~Prioridad 5 — Standards~~ ✅ · 6. ~~Prioridad 6 — re-auditoria Spec/Standards/UX~~ ✅ · 7. ~~Prioridad 7 — bloque de sustentacion~~ ✅.
-- **Las 7 prioridades del plan de correcciones estan completas.** Triada verde: pytest **91/91** · `ng build` limpio · E2E **5/5**.
+1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ ✅ · 4. ~~Prioridad 4 — HU25/26/30/23~~ ✅ · 5. ~~Prioridad 5 — Standards~~ ✅ · 6. ~~Prioridad 6 — re-auditoria Spec/Standards/UX~~ ✅ · 7. ~~Prioridad 7 — bloque de sustentacion~~ ✅ · 8. ~~Fase final pre-sustentacion (Fases 1-5)~~ ✅.
+- **Plan aprobado completo.** Triada verde: pytest **91/91** · `ng build` limpio · E2E **8/8**.
+- **Backlog restante**: scope creep (RAG, FHIR-edit, directorio) · HU08 ⚠️ (timeout, desviacion documentada) · SUS ❌ (requiere medicos reales) · cosméticos (404 consola 1a carga, "MEDICO ID 1", ruido externo `/health`).
 
 ---
 

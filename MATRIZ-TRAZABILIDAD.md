@@ -1,6 +1,6 @@
 # ScribeMed — Matriz de Trazabilidad: Tesis ↔ Implementación
 
-- **Fecha**: 19/12/2026 · **Última actualización**: 28/12/2026 (Prioridad 7 — re-auditoría Spec: métricas Tabla 10, R01, HU10/HU17 + UX M1–M6)
+- **Fecha**: 19/12/2026 · **Última actualización**: 29/12/2026 (Fase final pre-sustentación: botón contraseña, UX G1–G7, WCAG 2.2 AA, Spec H3–H13, Standards A/B)
 - **Fuente**: `TI_Jave_Alejandro_Espinoza_Kevin.docx` (objetivos, 30 HU, épicas, cronograma, métricas, exclusiones)
 - **Leyenda**: ✅ cumplido · ⚠️ parcial · ❌ no cumplido
 
@@ -13,7 +13,7 @@
 | **OG**: App web NLP para registro de información médica en consultas ambulatorias (Lima) | ✅ | Sistema completo: grabar → transcribir → estructurar → exportar |
 | **OE1**: Analizar técnicas, modelos y herramientas de NLP | ✅ | Benchmark de 9 modelos LLM (`scripts/bench_llm.py`, `bench_ctx.py`), ADR-0005 |
 | **OE2**: Diseñar app que identifique/extraiga síntomas, diagnósticos, tratamientos | ✅ | NER medspacy (~140 términos) + LLM con prompt anti-alucinación + resaltado en UI |
-| **OE3**: Desarrollar con pruebas de concepto | ✅ | **83 tests unitarios + 5 E2E Playwright** + E2E manual del pipeline completo |
+| **OE3**: Desarrollar con pruebas de concepto | ✅ | **91 tests unitarios + 8 E2E Playwright** (5 funcionales + 3 accesibilidad WCAG) + E2E manual del pipeline completo |
 | **OE4**: Validar que extraiga y estructure correctamente (con métricas) | ✅ | **WER = 5.3%** y **F1 NER = 100%** (primera medición 82.4%) en `METRICAS.md`; SUS documentado como no aplica aún (requiere médicos) |
 | **OE5**: Elaborar plan de continuidad (soporte/mantenimiento) | ✅ | `Documentation/PLAN-CONTINUIDAD.md` (monitoreo, respaldos, incidentes, roles) |
 
@@ -51,16 +51,16 @@
 | HU01 | Login válido redirige a panel; inválidas muestra error | `auth.service`, `login.component` |
 | HU02 | Iniciar/Pausar/Reanudar/Detener grabación | `audio.service.ts` con estados `recording/paused`; botón **"Iniciar grabación"** del paso 2 invoca `iniciarAudio()` → sin permiso muestra el literal *"Se requieren permisos de micrófono para iniciar la grabación"* *(25/12)* |
 | HU04 | Visualizar transcripción íntegra con manejo de error | Pestaña Transcripción (estado de error visible) |
-| HU05 | **Borrado garantizado de audio temporal** | `finally: tmp_path.unlink(missing_ok=True)` + si el `unlink` falla el archivo se marca `*.huerfano` y el tick de mantenimiento (300 s) lo purga con `purge.purgar_huerfanos()` — más fuerte que el cron de la tesis *(25/12)* |
+| HU05 | **Borrado garantizado de audio temporal** | `finally: tmp_path.unlink(missing_ok=True)` + **verificación `exists()` post-borrado con log** (criterio "verifica internamente", *H11, 29/12*) + si el `unlink` falla el archivo se marca `*.huerfano` y el tick de mantenimiento (300 s) lo purga con `purge.purgar_huerfanos()` — más fuerte que el cron de la tesis *(25/12)* |
 | HU06 | NER devuelve JSON categorizado; 0 entidades no rompe el flujo | `GET /entidades`; consulta 2 (ruido) → 0 entidades OK |
 | HU07 | Resaltado visual de entidades con colores | `<span class="ent-...">` + leyenda de chips; entidades fuera de rango se omiten |
-| HU09 | Filtrado de ruido conversacional | **Regla 7** del `SYSTEM_PROMPT` en `core/generate.py`: saludos, agradecimientos y trivialidades se descartan antes de estructurar *(25/12)* |
-| HU10 | Secciones en bloques/tarjetas etiquetadas | 8 tarjetas: motivo, síntomas, antecedentes, examen, **diagnóstico**, tratamiento, seguimiento, alergias; si el LLM responde en párrafo único (sin JSON de secciones) el backend guarda `{"resumen": texto}` y la vista muestra **"Resumen Clínico"** + aviso *"Formato de secciones no reconocido"* + botón **"Reintentar generación"** *(28/12, rama antes muerta)* |
-| HU14 | Buscar consultas por paciente con mensaje de vacío | `/pacientes` = **"Historial de Consultas"** con buscador (nombre/apellido/DNI), **Enter confirma la búsqueda** y sin coincidencias muestra *"No se encontraron consultas previas para el criterio de búsqueda ingresado"* *(25/12)* |
+| HU09 | Filtrado de ruido conversacional | **Regla 7** del `SYSTEM_PROMPT` en `core/generate.py`: saludos, agradecimientos y trivialidades se descartan antes de estructurar *(25/12)*. Escenario "campos vacíos para el médico": **desviación documentada H6** — la regla 2 prioriza placeholders válidos (HU20) y el editor HU11 permite vaciar campos *(29/12)* |
+| HU10 | Secciones en bloques/tarjetas etiquetadas | 8 tarjetas: motivo, síntomas, antecedentes, examen, **diagnóstico**, tratamiento, seguimiento, alergias; **encabezado `<h3>Anamnesis` explícito antes del motivo de consulta** (H13, 29/12); si el LLM responde en párrafo único (sin JSON de secciones) el backend guarda `{"resumen": texto}` y la vista muestra **"Resumen Clínico"** + aviso *"Formato de secciones no reconocido"* + botón **"Reintentar generación"** *(28/12, rama antes muerta)* |
+| HU14 | Buscar consultas por paciente con mensaje de vacío | `/pacientes` = **"Historial de Consultas"** con buscador (nombre/apellido/DNI), **Enter confirma la búsqueda**, **con una coincidencia única navega a la ficha del paciente con su tabla de consultas** (H3, 29/12) y sin coincidencias muestra *"No se encontraron consultas previas para el criterio de búsqueda ingresado"* *(25/12)* |
 | HU15 | PDF se genera y descarga; error notificado | `GET /consultas/{id}/pdf` + botón con mensaje de error (clase `error`, separada del éxito) |
 | HU16 | Registro de datos de paciente con validación de obligatorios | Form reactivo (validators) + patrón DNI/sexo; el botón del paso 1 es **"Continuar"** (crea paciente/consulta sin arrancar el audio) *(25/12)* |
 | HU17 | **Consentimiento informado** que habilite el avance | Checkbox en el **paso 2** (justo antes de capturar): sin marcar → botón **"Iniciar grabación"** deshabilitado + literal *"Se requiere consentimiento del paciente para iniciar la captura de audio"*; al marcarlo se habilita y al pulsar se registra la aceptación (`PATCH /consultas/{id}`) + columna `consultas.consentimiento` + backend rechaza audio con 409 sin consentimiento *(28/12)* |
-| HU18 | Estados visibles por etapa + estado de error | Steps `paciente→grabacion→transcribiendo→resultado→generando→historia` + badges |
+| HU18 | Estados visibles por etapa + estado de error | Steps `paciente→grabacion→transcribiendo→resultado→generando→historia` + badges; **fallo de generación → estado `error_procesamiento` con literal "Error en el procesamiento"** (H8, 29/12) |
 | HU19 | Reintentar procesamiento conservando información | Botón re-ejecuta sin perder transcripción/entidades; **contador de intentos**: 2.º fallo consecutivo muestra *"No fue posible completar el procesamiento, intente nuevamente más tarde"* y el botón pasa a decir **"Reintentar"** (grabación y pestaña Historia) *(25/12)* |
 | HU23 | Admin crea usuarios y **permisos aplicados por rol** | `require_role()` activo en escritura clínica (→ 403 *"No cuenta con permisos..."*); **registro solo-admin**: `POST /auth/register` exige token de admin → 403 literal *"No cuenta con permisos para realizar esta acción"* para anónimos y médicos; sin ruta pública `/register` en el FrontEnd *(25/12)* |
 | HU13 | Log de auditoría con **diff** de ediciones del médico | Tabla `audit_log` + diff campo a campo en `PUT /fhir` (tolerante a fallos) + historial "🕘 Historial de cambios" |
@@ -70,10 +70,10 @@
 | HU25 | Política de permanencia de archivos temporales | Config `purga_max_age_hours` vía `GET/PUT /admin/config` + tick de purga programado + purga de huérfanos `*.huerfano` *(25/12)* |
 | HU26 | Historia guardada como borrador | `Historia.status`: `borrador → revision → confirmada`; si existe borrador local `scribemed_borrador_<id>` sin confirmar aparece el botón **"Restaurar borrador"** *(25/12)* |
 | HU27 | Recuperación de registros no sincronizados (offline) | `confirmar()` con error de red guarda `scribemed_pendiente_*` y el dashboard ofrece **"Sincronizar"** con reintento y literal *"No fue posible sincronizar el registro pendiente, intente más tarde"* *(25/12)* |
-| HU29 | Panel de **métricas de IA** para el admin | `GET /admin/metricas` (entidades por etiqueta, ediciones, tiempos, volumen) + página `/admin` con tarjetas y tiempos reales de transcripción/generación |
+| HU29 | Panel de **métricas de IA** para el admin | `GET /admin/metricas` (entidades por etiqueta, ediciones, tiempos, volumen) + página `/admin` con tarjetas y tiempos reales de transcripción/generación; estado vacío cuando no hay datos (H7, 29/12) |
 | HU28 | **Exportar archivo JSON/FHIR** (descarga) | Botón **⬇ Descargar .json** en pestaña FHIR (valida JSON antes de descargar; literal *"No fue posible generar el archivo JSON"* sin sufijos; E2E verifica archivo) *(25/12)* |
 | HU11 | Edición por campo con "Aplicar" y validación "Diagnóstico no vacío" | ✏️ por campo en pestaña Historia → `PUT /historias/{id}/contenido` (whitelist, FHIR reconstruido, 400 literal *"El campo Diagnóstico no puede estar en blanco"*) + 9 tests + E2E |
-| HU12 | Guardado + respaldo en caché local si falla la red | Guardado ✅ + **caché offline**: `confirmar()` con error de red guarda en `localStorage` con mensaje literal *"Error de red: La historia se ha guardado localmente, intente sincronizar más tarde"* + E2E con `route.abort()`; fallo de `localStorage` → *"No fue posible guardar el borrador"* *(25/12)* |
+| HU12 | Guardado + respaldo en caché local si falla la red | Guardado ✅ + **caché offline**: `confirmar()` con error de red guarda en `localStorage` con mensaje literal *"Error de red: La historia se ha guardado localmente, intente sincronizar más tarde"* + E2E con `route.abort()`; fallo de `localStorage` → *"Error de red: no se pudo guardar la historia ni localmente, verifique su conexión e intente nuevamente"* (H4: solo se afirma el guardado local si ocurrió, 29/12) |
 | HU22 | Advertencia de información de **baja confianza** | **3 señales**: ① confianza ASR (`avg_logprob` → `consultas.confianza_asr`, banner si < -1.0) ② `"dudas"` del LLM → banner de revisión manual ③ `confianza` por origen de entidad (regla=alta, NER=baja) → chips ⚠ + 7 tests |
 | HU30 | Copia de seguridad **automática programada** | `backup_frecuencia_dias` configurable en `/admin/config`, verificación programada (`backup.verificar_programado`) que reprograma según la frecuencia, log `system_log` de éxitos/fallos + respaldo manual por consulta a Drive *(25/12)* |
 
@@ -191,6 +191,17 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 - ~~UX M5 404 sin salida~~ — **hecho**: si la carga falla con 404 → *"Consulta no encontrada"* + **"Volver al panel"** (sin reintento inútil); otros errores → reintento HU04 + volver al panel
 - ~~UX M6 tablas sin paginar~~ — **hecho**: paginación en bloques de 50 con contador "Mostrando X de Y" + **"Mostrar más"** en `/pacientes` (509 filas), accesos y usuarios de `/admin` (755); listas ordenadas con lo más reciente primero
 - **Recuentos**: **91 tests unitarios** (83 + 8 nuevos en `test_prioridad7.py`) + **5 E2E Playwright**
+
+### ✅ Cerrados el 29/12/2026 (Fase final pre-sustentación: Fases 1–5)
+- ~~Fase 1 contraseña~~ — **hecho**: toggle "Mostrar/contraseña" en **Login** y en **Crear usuario** (`/admin`) con `aria-pressed` + assert E2E
+- ~~Fase 2 UX G1–G7~~ — **hecho**: G1 tildes · G2 aviso de consentimiento en tono informativo (literal HU17) · G3 rol "Médico"/"Administrador" · G4 cajón móvil con botón de cierre interno · G5 `.alert-error` global (una sola fuente) · G6 "Nueva consulta" sin duplicar en el panel · G7 aviso "Se reutilizó el paciente existente con ese DNI"
+- ~~Fase 3 W3C/WCAG 2.2 AA~~ — **hecho**: `axe-core` + `e2e/accesibilidad.spec.ts` (login, 4 pantallas admin, reflow 320 px) → **0 violaciones**; fixes de contraste `--ink-500`, skip-link + `<main id="contenido-principal" tabindex="-1">`, `role="alert"` en errores condicionales de 6 componentes; doc `ACCESIBILIDAD-W3C.md`
+- ~~Fase 4 Spec H3–H13~~ — **hecho**: H3 HU14 Enter con coincidencia única → ficha del paciente · H4 HU12 guardado local solo si `localStorage` tuvo éxito · H7 HU29 estado vacío · H8 HU18 `error_procesamiento` + literal "Error en el procesamiento" (backend + `shared/estados.ts` + test) · H11 HU05 verificación `exists()` tras `unlink` · H13 HU10 `<h3>Anamnesis`
+- ~~Fase 4 cierres documentados~~: H5 (timeout 180 s vs "ej. 20 s" — coherente con Qwen2.5) · H6 (placeholders válidos HU20 en vez de campos vacíos) · H9 ("redirección" = estado actualizado en la vista)
+- ~~Fase 5 Standards A~~ — **hecho**: A2 "83→91 pruebas" en README BackEnd · A5 endpoints `GET /consultas`, `POST /historias` (seed) y `GET /health` documentados · A6 README de Documentation veraz (estructura real, `faster_whisper`, monolito) · A7 README FrontEnd con `shared/` completo y 8 E2E
+- ~~Fase 5 Standards B~~ — **hecho**: B2 literal 403 unificado (`core/errores.py`) · B3 `shared/mensajes.ts` · B5 `shared/paginacion.ts` · B7 `shared/descarga.ts` · B9 timeouts nombrados (BE `TIMEOUT_PRECARGA_S` + FE `TIMEOUT_*_MS`) · B10 `shared/pendientes.ts` · B11 Python 3.10 (ADR-0006 D3) · B12 ADR-0005/0006 movidos a `docs/adr/` con numeración 4 dígitos · B13 `scripts/test_*` → `scripts/demo_*`
+- ~~B1 documentado~~: `POST /historias` **no es endpoint muerto** — lo usan 20 tests como seed; se documenta en el README BackEnd como "alta de historia en borrador (seed de la suite)"
+- **Recuentos**: **91 tests unitarios** + **8 E2E Playwright** (5 funcionales + 3 accesibilidad) · triada verde (build limpio · pytest 91/91 · E2E 8/8)
 
 ### 🟢 Baja prioridad
 1. HU08 timeout ~20 s (hoy 300 s, documentado en ADR/§6.5) · Docker completo · SUS con médicos reales · validación móvil (app responsiva parcial)

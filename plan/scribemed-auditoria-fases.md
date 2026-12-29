@@ -74,12 +74,21 @@ Re-auditoria (27/12, 3 sub-agentes sobre PDF de 378 pag.): Spec 19✅/11⚠️/0
 - **UX M1–M6 (aprobados 28/12)**: M1 miga "Volver al panel" en `/consultas/:id` · M2 boton "Cancelar consulta" en el paso 2 (confirma si hay audio) · M3 acciones "Ir a Nueva consulta"/"Volver al panel" en los 3 estados vacios de consulta pendiente · M4 literal HU14 + aclaracion del criterio en la busqueda vacia · M5 404 -> "Consulta no encontrada" + "Volver al panel" (sin reintento inutil) · M6 paginacion de 50 con contador en `/pacientes` (509 filas), accesos y usuarios de `/admin` (755), listas con lo mas reciente primero.
 - Triada: pytest **91/91** · ng build limpio · E2E **5/5**. **Backlog sin aprobar**: UX G1-G7 · Standards A1/A3/B1-B23 · Spec H3-H9/H11 · scope creep (RAG, FHIR-edit, directorio).
 
+### ✅ Fase final pre-sustentacion (Fases 1-5) - COMPLETADA 29/12/2026 (FrontEnd 07ad5c4 + d9d4e2f, BackEnd b332278 + 9004a77, Documentation 1712722)
+Plan consolidado aprobado por el usuario (Fases 0-5 + transversal). Recuperacion de detalle Standards/Spec con 2 sub-agentes read-only (H3-H9/H11/H13 · A2/A5/A6/A7 + B1-B13):
+- **Fase 1 (contraseña)**: toggle "Mostrar/ocultar" en Login y en Crear usuario (`/admin`) con `aria-pressed` + assert E2E.
+- **Fase 2 (UX G1-G7)**: G1 tildes · G2 aviso de consentimiento informativo (literal HU17 en tono informativo) · G3 rol "Medico"/"Administrador" · G4 cajon movil con boton de cierre **dentro** del cajon (`.shell.open .drawer-close`) · G5 `.alert-error` global en `styles.css` (eliminados `.alert` local login y `.alert-error` local grabacion) · G6 "Nueva consulta" sin duplicar en el panel · G7 aviso "Se reutilizo el paciente existente con ese DNI".
+- **Fase 3 (W3C/WCAG 2.2 AA)**: `axe-core` instalado + `e2e/accesibilidad.spec.ts` (login, 4 pantallas admin, reflow 320px) -> **0 violaciones**; fixes: `--ink-500` #64748b->#5d6a7f (contraste), skip-link + `<main id="contenido-principal" tabindex="-1">`, `role="alert"` en errores condicionales de 6 componentes; doc `ACCESIBILIDAD-W3C.md`. **E2E 5/5 -> 8/8**.
+- **Fase 4 (Spec)**: H3/HU14 Enter con coincidencia unica -> ficha del paciente (assert E2E) · H4/HU12 guardado local solo si `localStorage.setItem` tuvo exito · H7/HU29 estado vacio · H8/HU18 backend `status="error_procesamiento"` + literal "Error en el procesamiento" via `shared/estados.ts` + badge danger en 3 vistas + `test_hu08_timeout.py` actualizado · H11/HU05 verificacion `exists()` tras `unlink` con log · H13/HU10 `<h3 class="grupo-titulo">Anamnesis</h3>`. **Cierres documentados sin codigo**: H5 (timeout 180s vs "ej. 20s", primer token a 20s) · H6 (placeholders HU20 vs campos vacios) · H9 ("redireccion" = estado actualizado).
+- **Fase 5 (Standards)**: A2 "83->91 pruebas" (4 archivos) · A5 endpoints `GET /consultas`, `POST /historias` (seed, **B1 revertido: 20 tests lo usan**) y `GET /health` en README BackEnd · A6 README Documentation veraz (estructura real, `faster_whisper`, monolito, sin `guides/` ni `openapi.yaml`) · A7 README FrontEnd `shared/` completo + 8 E2E · B2 literal 403 unificado en `core/errores.py` · B3 `shared/mensajes.ts` · B5 `shared/paginacion.ts` · B7 `shared/descarga.ts` · B9 timeouts nombrados (`TIMEOUT_PRECARGA_S` BE, `TIMEOUT_*_MS` FE) · B10 `shared/pendientes.ts` (clave `scribemed_pendiente_*` en una sola fuente) · B11 Python 3.10 (ADR-0006 D3) · B12 ADR-0005/0006 -> `docs/adr/` con numeracion 4 digitos · B13 `scripts/test_*` -> `scripts/demo_*` (referencias `fuente` actualizadas). Cierres documentados: B4, B6, B8.
+- **Triada**: pytest **91/91** · ng build limpio · E2E **8/8** (5 funcionales + 3 accesibilidad). **Backlog restante**: scope creep (RAG, FHIR-edit, directorio) · HU08 ⚠️ · SUS ❌ · cosméticos (404 consola 1a carga, "MEDICO ID 1", `/health` ruido externo).
+
 ### Fuera de alcance (documentar como valor agregado en la defensa)
 RAG - editor FHIR - busqueda por DNI - metrica Volumen - backup Drive manual - chips de dudas - dashboard agrupado - benchmarks.
 
 ---
 
-Verificacion tras cada prioridad: ng build limpio - npx playwright test 5/5 - pytest tests/unit -q 60+.
+Verificacion tras cada prioridad: ng build limpio - npx playwright test 8/8 - pytest tests/unit -q 91.
 Commits: FrontEnd y BackEnd feat:/fix: en develop - docs en Documentation (develop + main).
 
 Creado 21/12/2026. Ejecucion solo tras salir de modo Plan.
