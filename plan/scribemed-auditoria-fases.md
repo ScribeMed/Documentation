@@ -83,13 +83,21 @@ Plan consolidado aprobado por el usuario (Fases 0-5 + transversal). Recuperacion
 - **Fase 5 (Standards)**: A2 "83->91 pruebas" (4 archivos) · A5 endpoints `GET /consultas`, `POST /historias` (seed, **B1 revertido: 20 tests lo usan**) y `GET /health` en README BackEnd · A6 README Documentation veraz (estructura real, `faster_whisper`, monolito, sin `guides/` ni `openapi.yaml`) · A7 README FrontEnd `shared/` completo + 8 E2E · B2 literal 403 unificado en `core/errores.py` · B3 `shared/mensajes.ts` · B5 `shared/paginacion.ts` · B7 `shared/descarga.ts` · B9 timeouts nombrados (`TIMEOUT_PRECARGA_S` BE, `TIMEOUT_*_MS` FE) · B10 `shared/pendientes.ts` (clave `scribemed_pendiente_*` en una sola fuente) · B11 Python 3.10 (ADR-0006 D3) · B12 ADR-0005/0006 -> `docs/adr/` con numeracion 4 digitos · B13 `scripts/test_*` -> `scripts/demo_*` (referencias `fuente` actualizadas). Cierres documentados: B4, B6, B8.
 - **Triada**: pytest **91/91** · ng build limpio · E2E **8/8** (5 funcionales + 3 accesibilidad). **Backlog restante**: scope creep (RAG, FHIR-edit, directorio) · HU08 ⚠️ · SUS ❌ · cosméticos (404 consola 1a carga, "MEDICO ID 1", `/health` ruido externo).
 
+### ✅ Fase de cierre - plan v2 (completada 30/12/2026)
+Plan aprobado "aprueba, ejecuta" (cosmeticos + scope creep + code-review final):
+- **Bloque B (cosmeticos)**: B1 favicon SVG inline en `index.html` (0 respuestas 404 en la 1a carga, verificado con spec temporal de Playwright ya eliminado) · B2 cabecera de consulta con `medico_nombre` (property en el modelo + `joinedload` en el listado, sin N+1) en vez de "Medico ID" crudo · B3 alias `GET /health` (200) y `GET /v1/models` (lista vacia estilo OpenAI) en `api/main.py` para el probe externo que ensuciaba los logs + 3 tests nuevos.
+- **Bloque A (scope creep)**: seccion **"8. Valor agregado (fuera de alcance de la tesis)"** en MATRIZ-TRAZABILIDAD.md (tabla de 8 features con evidencia + guion de defensa de 1 parrafo por feature); item cerrado en esta bitacora.
+- **Bloque C (code-review final)**: los 4 sub-agentes (Standards/Spec x FrontEnd/BackEnd, punto fijo = commit raiz) chocaron con la cuota gratuita; la revision se ejecuto **inline** por el agente principal: eje Standards sin violaciones nuevas (2 hallazgos menores corregidos en el acto: conteos README y `/v1/models`), eje Spec sin hallazgos nuevos (30 HUs cumplidas o con desviacion documentada). Veredicto registrado en MATRIZ-TRAZABILIDAD.md.
+- **Infra**: Docker Desktop habia caido con el cambio de dia -> reiniciado, `scribemed-db` healthy, uvicorn relanzado.
+- **Triada final**: pytest **94/94** · ng build limpio · E2E **8/8**. Commits: BackEnd `fix:` (alias + tests + README), Documentation `docs:` (MATRIZ + esta bitacora + contextos).
+
 ### ✅ Fuera de alcance — documentado como valor agregado 29/12/2026
 RAG - editor FHIR - busqueda por DNI - metrica Volumen - backup Drive manual - chips de dudas - dashboard agrupado - benchmarks.
 → **Cerrado**: sección **"8. Valor agregado (fuera de alcance de la tesis)"** en MATRIZ-TRAZABILIDAD.md con tabla de evidencia + guion de defensa (1 parrafo por feature).
 
 ---
 
-Verificacion tras cada prioridad: ng build limpio - npx playwright test 8/8 - pytest tests/unit -q 91.
+Verificacion tras cada prioridad: ng build limpio - npx playwright test 8/8 - pytest tests/unit -q 94.
 Commits: FrontEnd y BackEnd feat:/fix: en develop - docs en Documentation (develop + main).
 
 Creado 21/12/2026. Ejecucion solo tras salir de modo Plan.

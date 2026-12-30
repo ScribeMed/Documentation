@@ -13,7 +13,7 @@
 | **OG**: App web NLP para registro de información médica en consultas ambulatorias (Lima) | ✅ | Sistema completo: grabar → transcribir → estructurar → exportar |
 | **OE1**: Analizar técnicas, modelos y herramientas de NLP | ✅ | Benchmark de 9 modelos LLM (`scripts/bench_llm.py`, `bench_ctx.py`), ADR-0005 |
 | **OE2**: Diseñar app que identifique/extraiga síntomas, diagnósticos, tratamientos | ✅ | NER medspacy (~140 términos) + LLM con prompt anti-alucinación + resaltado en UI |
-| **OE3**: Desarrollar con pruebas de concepto | ✅ | **91 tests unitarios + 8 E2E Playwright** (5 funcionales + 3 accesibilidad WCAG) + E2E manual del pipeline completo |
+| **OE3**: Desarrollar con pruebas de concepto | ✅ | **94 tests unitarios + 8 E2E Playwright** (5 funcionales + 3 accesibilidad WCAG) + E2E manual del pipeline completo |
 | **OE4**: Validar que extraiga y estructure correctamente (con métricas) | ✅ | **WER = 5.3%** y **F1 NER = 100%** (primera medición 82.4%) en `METRICAS.md`; SUS documentado como no aplica aún (requiere médicos) |
 | **OE5**: Elaborar plan de continuidad (soporte/mantenimiento) | ✅ | `Documentation/PLAN-CONTINUIDAD.md` (monitoreo, respaldos, incidentes, roles) |
 
@@ -201,8 +201,9 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 - ~~Fase 5 Standards A~~ — **hecho**: A2 "83→91 pruebas" en README BackEnd · A5 endpoints `GET /consultas`, `POST /historias` (seed) y `GET /health` documentados · A6 README de Documentation veraz (estructura real, `faster_whisper`, monolito) · A7 README FrontEnd con `shared/` completo y 8 E2E
 - ~~Fase 5 Standards B~~ — **hecho**: B2 literal 403 unificado (`core/errores.py`) · B3 `shared/mensajes.ts` · B5 `shared/paginacion.ts` · B7 `shared/descarga.ts` · B9 timeouts nombrados (BE `TIMEOUT_PRECARGA_S` + FE `TIMEOUT_*_MS`) · B10 `shared/pendientes.ts` · B11 Python 3.10 (ADR-0006 D3) · B12 ADR-0005/0006 movidos a `docs/adr/` con numeración 4 dígitos · B13 `scripts/test_*` → `scripts/demo_*`
 - ~~B1 documentado~~: `POST /historias` **no es endpoint muerto** — lo usan 20 tests como seed; se documenta en el README BackEnd como "alta de historia en borrador (seed de la suite)"
-- ~~Cierre cosmético B1–B3~~ — **hecho**: favicon SVG inline (0 respuestas 404 en la 1.ª carga, verificado con Playwright) · cabecera de consulta con `medico_nombre` (joinedload) en vez de ID crudo · alias `GET /health` en la raíz (logs sin ruido 404) + 2 tests nuevos
-- **Recuentos**: **93 tests unitarios** + **8 E2E Playwright** (5 funcionales + 3 accesibilidad) · triada verde (build limpio · pytest 93/93 · E2E 8/8)
+- ~~Cierre cosmético B1–B3~~ — **hecho**: favicon SVG inline (0 respuestas 404 en la 1.ª carga, verificado con Playwright) · cabecera de consulta con `medico_nombre` (joinedload) en vez de ID crudo · alias `GET /health` en la raíz y `GET /v1/models` con lista vacía (logs sin ruido 404) + 3 tests nuevos
+- **Recuentos**: **94 tests unitarios** + **8 E2E Playwright** (5 funcionales + 3 accesibilidad) · triada verde (build limpio · pytest 94/94 · E2E 8/8)
+- **Veredicto final code-review (30/12/2026)** — eje **Standards**: 2 hallazgos menores corregidos en el acto (conteos "91→94" en README BackEnd, alias `GET /v1/models` para el probe externo); sin violaciones de estándares documentados ni smells nuevos en el delta. Eje **Spec**: sin hallazgos nuevos — 30 HUs cumplidas o con desviación documentada (H5/H6/H9, HU08) y scope creep aceptado en §8. *Revisión ejecutada inline por el agente principal (la cuota de sub-agentes estaba agotada), apoyada en las auditorías de 21/12, 25/12, 27/12 y 28/12.*
 
 ### 🟢 Baja prioridad
 1. HU08 timeout ~20 s (hoy 300 s, documentado en ADR/§6.5) · Docker completo · SUS con médicos reales · validación móvil (app responsiva parcial)

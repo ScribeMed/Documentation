@@ -1,7 +1,7 @@
 ﻿# ScribeMed - Contexto de Proyecto (Documento de Continuidad)
 
 > **Proposito:** Este documento permite retomar el proyecto ScribeMed desde cualquier sesion nueva de OpenCode.
-> **Ultima actualizacion:** 29 de diciembre de 2026 (Fase final pre-sustentacion — Fases 1-5 completas: contraseña, UX G1-G7, WCAG 2.2 AA, Spec H3-H13, Standards A/B)
+> **Ultima actualizacion:** 30 de diciembre de 2026 (Fase de cierre plan v2 — cosméticos B1-B3, scope creep como valor agregado, code-review final)
 > **Como usarlo:** Pega este archivo o su ruta en una nueva sesion y di "continua el proyecto ScribeMed segun el contexto".
 
 ---
@@ -410,6 +410,16 @@ Plan consolidado aprobado por el usuario ("procede"/"continua"), ejecutado sin v
 - **Fase 5 (Standards)**: A2 "83->91 pruebas" (README BackEnd, 2 sitios + docs) · A5 endpoints `GET /consultas`, `POST /historias` (seed: **B1 revertido, 20 tests lo usan**) y `GET /health` documentados · A6 README Documentation veraz (estructura real con MATRIZ/METRICAS/GUIA/ACCESIBILIDAD, `faster_whisper`, monolito, sin `guides/` ni `openapi.yaml`) · A7 README FrontEnd `shared/` completo (`errores/estados/resaltado/mensajes/paginacion/descarga/pendientes`) + 8 E2E · B2 literal 403 unificado en `core/errores.py` (`MSG_SIN_PERMISOS`) · B3 `shared/mensajes.ts` (`MSG_HISTORIA_GUARDADA`) · B5 `shared/paginacion.ts` (`PAGE_SIZE`) · B7 `shared/descarga.ts` (`descargarBlob`) · B9 timeouts nombrados (BE `TIMEOUT_PRECARGA_S=900`, FE `TIMEOUT_GENERACION_MS`/`TIMEOUT_BACKUP_MS`) · B10 `shared/pendientes.ts` (clave `scribemed_pendiente_*` en una sola fuente) · B11 Python 3.10 (ADR-0006 D3) · B12 ADR-0005/0006 -> `docs/adr/0005-*/0006-*` con numeracion 4 digitos (refs actualizadas en MATRIZ, ADR-0001, contexto) · B13 `scripts/test_*` -> `scripts/demo_*` (refs `fuente` en `scripts/ner/*.json`). Cierres documentados: B4, B6, B8. Commits FE `d9d4e2f`, BE `9004a77`, Docs `1712722`.
 - **Triada verde**: pytest **91/91** · `ng build` limpio (sin warnings) · E2E **8/8** (5 funcionales + 3 accesibilidad).
 - **Docs**: MATRIZ-TRAZABILIDAD (fecha, OE3 91+8, HU05/09/10/12/14/18/29, desviaciones ADR-0005/0006, seccion "Cerrados 29/12") · `plan/scribemed-auditoria-fases.md` (seccion Fase final) · READMEs ×3.
+
+### ✅ Fase de cierre - plan v2 (completada 30/12/2026)
+
+Plan aprobado por el usuario ("aprueba, ejecuta"): 3 bloques (cosmeticos + scope creep + code-review final).
+
+- **Bloque B (cosmeticos)**: B1 favicon SVG inline en `index.html` (la referencia a `favicon.ico` inexistente causaba el 404 de la 1a carga; verificado con spec temporal de Playwright: 0 respuestas >=400 ni errores de consola, spec ya eliminado) · B2 cabecera de consulta: `medico_nombre` (property en el modelo + `joinedload` anti-N+1 en `list_consultas`) en vez del literal "Medico ID" + numero crudo · B3 alias `GET /health` -> 200 y `GET /v1/models` -> `{"object":"list","data":[]}` en `api/main.py` (el probe externo que ensuciaba los logs con 404; no es codigo nuestro) + 3 tests nuevos. Commits FE `992021a`, BE `632a4df`.
+- **Bloque A (scope creep = valor agregado)**: seccion **"8. Valor agregado (fuera de alcance de la tesis)"** en MATRIZ-TRAZABILIDAD.md — tabla de 8 features (RAG, editor FHIR, busqueda por DNI, Volumen, backup Drive, chips de dudas, dashboard agrupado, benchmarks) con evidencia de archivo + **guion de defensa** de 1 parrafo por feature; item "Fuera de alcance" cerrado en `scribemed-auditoria-fases.md`. Commit Docs `af96aa4`.
+- **Bloque C (code-review final)**: los 4 sub-agentes (Standards/Spec x FE/BE, punto fijo = commit raiz fe79923d/f683b8d5) **fallaron por cuota gratuita agotada**; revision ejecutada **inline** por el agente principal: eje Standards — sin violaciones de estandares documentados ni smells nuevos; 2 hallazgos menores corregidos en el acto (conteos README "91" desactualizados -> 94, alias `/v1/models`). Eje Spec — sin hallazgos nuevos (30 HUs cumplidas o con desviacion documentada H5/H6/H9 + HU08; scope creep aceptado en MATRIZ §8). Veredicto registrado en MATRIZ.
+- **Infra del dia**: Docker Desktop caido (cambio de dia) -> reiniciado; `scribemed-db` healthy; uvicorn relanzado.
+- **Triada final**: pytest **94/94** · `ng build` limpio · E2E **8/8**.
 
 ### Estado final
 
