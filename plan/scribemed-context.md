@@ -256,7 +256,7 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 ### Sprints 1 al 6 + cierre de brechas + validacion clinica + Opcion C: COMPLETADOS (18-20/12/2026)
 Ver seccion 4. El proyecto esta funcional de punta a punta:
 - Flujo completo E2E verificado con Playwright (4/4): registro -> consentimiento -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> **edicion por campo (HU11)** -> **confirmar (HU20/21)** con **cache offline (HU12)** -> PDF + descarga JSON + **panel admin (HU24/HU29)** + buscador pacientes + **2a consulta de paciente existente y agrupacion por paciente**
-- **60 tests unitarios** + 4 E2E en verde
+- **60 tests unitarios** + 4 E2E en verde (recuentos de esa fecha; hoy 94/94 + 8/8)
 - Documentacion: README, GLOSSARY, 6 ADRs, GUIA-USUARIO, MATRIZ-TRAZABILIDAD, **METRICAS.md (WER 5.3% + F1 100% + senales HU22)**, PLAN-CONTINUIDAD (OE5), plan/
 - Cumplimiento HU: **97% pleno (29/30)**, 100% con parciales, 98% ponderado; sin HUs incumplidas; **EP-03 y EP-05** *(Prioridad 6, 25/12)*
 
@@ -264,7 +264,7 @@ Ver seccion 4. El proyecto esta funcional de punta a punta:
 - **OE4: CERRADO** (WER 5.3% + F1 100% en `METRICAS.md`; SUS documentado como no aplica aún — requiere médicos)
 - **HU24 + HU29: CERRADOS** (20/12/2026) — ver seccion 4 "Sprint extra"
 - **HU11 + HU22 + HU12: CERRADOS** (20/12/2026) — ver seccion 4 "Opcion C"; **EP-03**
-- Baja prioridad: HU08 timeout ~20s (hoy 300s documentado), Docker completo, SUS con medicos, calibracion de umbrales HU22 con datos reales
+- Baja prioridad: Docker completo, SUS con medicos, calibracion de umbrales HU22 con datos reales (HU08: resuelto 22/12 — desviacion H5 documentada, timeout 180s total / 20s primer token)
 
 ### Posibles mejoras futuras (fuera del alcance de la tesis)
 - WebSocket para progreso del pipeline (hoy es polling implicito)
@@ -385,7 +385,7 @@ Correccion de los 40 hallazgos de la re-auditoria (ejes Spec/Standards de la ski
 - **Tests**: nuevo `tests/unit/helpers.py` (`admin_headers()` + `registrar(role)`), 8 `_register` delegados, `test_registro_restringido_a_admin` (403 anonimo + 403 medico), `test_hu24_filtro_de_fechas_en_servidor`, `test_hu05_huerfano_se_purga_en_el_cron` → **83/83**.
 - **E2E**: test 1 seccion 1 reescrita (registro via API con token admin + assert 403 anonimo + login UI), botones `'Continuar'`, literal HU14.
 - **Docs**: MATRIZ-TRAZABILIDAD reescrita (**29/30 cumplidas, 1/30 parcial (HU08), 0 incumplidas → 97%/100%/98%**), README FrontEnd (sin registro, D3 services), README BackEnd (registro solo-admin).
-- Commits: BackEnd `fix:`/`feat:` · FrontEnd · Documentation (ver seccion 5).
+- Commits: BackEnd `fix:`/`feat:` · FrontEnd · Documentation (hashes y detalle en `plan/scribemed-auditoria-fases.md`, seccion Prioridad 6).
 
 ### Prioridad 7 — bloque de sustentacion (completada 28/12/2026)
 
@@ -417,9 +417,9 @@ Plan aprobado por el usuario ("aprueba, ejecuta"): 3 bloques (cosmeticos + scope
 
 - **Bloque B (cosmeticos)**: B1 favicon SVG inline en `index.html` (la referencia a `favicon.ico` inexistente causaba el 404 de la 1a carga; verificado con spec temporal de Playwright: 0 respuestas >=400 ni errores de consola, spec ya eliminado) · B2 cabecera de consulta: `medico_nombre` (property en el modelo + `joinedload` anti-N+1 en `list_consultas`) en vez del literal "Medico ID" + numero crudo · B3 alias `GET /health` -> 200 y `GET /v1/models` -> `{"object":"list","data":[]}` en `api/main.py` (el probe externo que ensuciaba los logs con 404; no es codigo nuestro) + 3 tests nuevos. Commits FE `992021a`, BE `632a4df`.
 - **Bloque A (scope creep = valor agregado)**: seccion **"8. Valor agregado (fuera de alcance de la tesis)"** en MATRIZ-TRAZABILIDAD.md — tabla de 8 features (RAG, editor FHIR, busqueda por DNI, Volumen, backup Drive, chips de dudas, dashboard agrupado, benchmarks) con evidencia de archivo + **guion de defensa** de 1 parrafo por feature; item "Fuera de alcance" cerrado en `scribemed-auditoria-fases.md`. Commit Docs `af96aa4`.
-- **Bloque C (code-review final)**: los 4 sub-agentes (Standards/Spec x FE/BE, punto fijo = commit raiz fe79923d/f683b8d5) **fallaron por cuota gratuita agotada**; revision ejecutada **inline** por el agente principal: eje Standards — sin violaciones de estandares documentados ni smells nuevos; 2 hallazgos menores corregidos en el acto (conteos README "91" desactualizados -> 94, alias `/v1/models`). Eje Spec — sin hallazgos nuevos (30 HUs cumplidas o con desviacion documentada H5/H6/H9 + HU08; scope creep aceptado en MATRIZ §8). Veredicto registrado en MATRIZ.
+- **Bloque C (code-review final)**: los 4 sub-agentes (Standards/Spec x FE/BE, punto fijo = commit raiz fe79923d/f683b8d5) **fallaron por cuota gratuita agotada**; revision ejecutada **inline** por el agente principal: eje Standards — sin violaciones de estandares documentados ni smells nuevos; 2 hallazgos menores corregidos en el acto (conteos README "91" desactualizados -> 94, alias `/v1/models`). Eje Spec — sin hallazgos nuevos (30 HUs cumplidas o con desviacion documentada H5/H6/H9 + HU08; scope creep aceptado en MATRIZ §8). Veredicto registrado en MATRIZ. Commits: BE `a8ab817`, Docs `8a3769d`.
 - **Infra del dia**: Docker Desktop caido (cambio de dia) -> reiniciado; `scribemed-db` healthy; uvicorn relanzado.
-- **Triada final**: pytest **94/94** · `ng build` limpio · E2E **8/8**.
+- **Triada final**: pytest **94/94** · `ng build` limpio · E2E **8/8**. Commit final de docs: Documentation `90c5563` ("actualizacion de documentacion", sin emojis en todos los .md).
 
 ### Estado final
 

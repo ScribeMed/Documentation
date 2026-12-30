@@ -22,7 +22,7 @@
 - Sondas: guards sin sesion, redirect de rol, estados vacios, IDs inexistentes, desborde horizontal.
 - Resultado: flujo coherente; hallazgos: HU01 literal incorrecto, HU23 redirect silencioso, HU16 validacion silenciosa, HU14 sin pantalla de historial, redundancia movil dashboard.
 
-## Fase D - Informe + plan de correcciones (INFORME ENTREGADO / CORRECCIONES EN CURSO)
+## Fase D - Informe + plan de correcciones (INFORME ENTREGADO / CORRECCIONES COMPLETADAS)
 
 ### Fix aprobado - HU08: Timeout en dos niveles (Opcion A) - HECHO 22/12/2026 (BackEnd 3a4fc93, FrontEnd fef515d)
 1. BackEnd/ai/llm/client.py: stream=True - >20s sin primer token -> LLMTimeoutError; >180s totales (env LLM_TIMEOUT_SECONDS, default 180) -> LLMTimeoutError; eliminar timeout=600.0.
@@ -89,7 +89,7 @@ Plan aprobado "aprueba, ejecuta" (cosmeticos + scope creep + code-review final):
 - **Bloque A (scope creep)**: seccion **"8. Valor agregado (fuera de alcance de la tesis)"** en MATRIZ-TRAZABILIDAD.md (tabla de 8 features con evidencia + guion de defensa de 1 parrafo por feature); item cerrado en esta bitacora.
 - **Bloque C (code-review final)**: los 4 sub-agentes (Standards/Spec x FrontEnd/BackEnd, punto fijo = commit raiz) chocaron con la cuota gratuita; la revision se ejecuto **inline** por el agente principal: eje Standards sin violaciones nuevas (2 hallazgos menores corregidos en el acto: conteos README y `/v1/models`), eje Spec sin hallazgos nuevos (30 HUs cumplidas o con desviacion documentada). Veredicto registrado en MATRIZ-TRAZABILIDAD.md.
 - **Infra**: Docker Desktop habia caido con el cambio de dia -> reiniciado, `scribemed-db` healthy, uvicorn relanzado.
-- **Triada final**: pytest **94/94** · ng build limpio · E2E **8/8**. Commits: BackEnd `fix:` (alias + tests + README), Documentation `docs:` (MATRIZ + esta bitacora + contextos).
+- **Triada final**: pytest **94/94** · ng build limpio · E2E **8/8**. Commits: BackEnd `a8ab817` (alias `/v1/models` + tests + README 94), Documentation `8a3769d` (MATRIZ + esta bitacora + contextos) y `90c5563` ("actualizacion de documentacion").
 
 ### Fuera de alcance — documentado como valor agregado 29/12/2026
 RAG - editor FHIR - busqueda por DNI - metrica Volumen - backup Drive manual - chips de dudas - dashboard agrupado - benchmarks.
@@ -97,7 +97,7 @@ RAG - editor FHIR - busqueda por DNI - metrica Volumen - backup Drive manual - c
 
 ---
 
-Verificacion tras cada prioridad: ng build limpio - npx playwright test 8/8 - pytest tests/unit -q 94.
+Verificacion tras cada prioridad: ng build limpio - npx playwright test 8/8 - pytest tests/unit -q (94 en la version actual de la suite).
 Commits: FrontEnd y BackEnd feat:/fix: en develop - docs en Documentation (develop + main).
 
 Creado 21/12/2026. Ejecucion solo tras salir de modo Plan.
