@@ -18,27 +18,27 @@ El test axe corre con tags `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa` sobre 
 
 | Criterio | Nivel | Estado | Evidencia / nota |
 |----------|-------|--------|------------------|
-| 1.1.1 Contenido no textual | A | ✅ | Iconos Material Symbols con `aria-hidden="true"` + `aria-label` en botones solo-icono (`app-icon`) |
-| 1.3.1 Información y relaciones | A | ✅ | HTML semántico: `<aside>`, `<nav>`, `<main>`, `<header>`, etiquetas `<label>` en todos los formularios |
-| 1.3.2 Secuencia con sentido | A | ✅ | Orden DOM = orden visual (sin `order` de CSS en flujos de lectura) |
-| 1.4.1 Uso de color | A | ✅ | Estados de error/aviso combinan color + icono + texto (`.error`, `.aviso`) |
-| 1.4.3 Contraste mínimo (4.5:1) | AA | ✅ | **Fix 29/12**: `--ink-500` #64748b → `#5d6a7f` (4.34:1 → ≈5.0:1 sobre `--bg`); axe `color-contrast` en verde |
-| 1.4.4 Redimensionar texto (200%) | AA | ✅ | Unidades `rem`/`em` en tipografía; sin anchos fijos de texto |
-| 1.4.5 Imágenes de texto | AA | ✅ | Sin imágenes decorativas con texto (logo es texto + icono) |
-| 1.4.10 Reflow (320 px sin scroll horizontal) | AA | ✅ | **Test nuevo**: `reflow 320px` en `accesibilidad.spec.ts` sobre 4 rutas |
-| 1.4.11 Contraste de objetos no textuales | AA | ✅ | Bordes de inputs/botones ≥3:1 (`.line` vs superficie); axe `non-text-contrast` en verde |
-| 1.4.12 Espaciado de texto | AA | ✅ | Sin `line-height`/`letter-spacing` fijos en px que impidan el reescalado |
-| 2.1.1 Teclado | A | ✅ | Todo operable con teclado (inputs, botones, `<summary>`, toggle de contraseña) |
-| 2.4.1 Saltar bloques | A | ✅ | **Fix 29/12**: skip-link "Saltar al contenido principal" (visible solo con foco) → `#contenido-principal` |
-| 2.4.3 Orden de foco | A | ✅ | Orden de foco = orden visual en las 5 pantallas auditadas |
-| 2.4.7 Foco visible | AA | ✅ | `:focus-visible` global con outline 3px `--primary-500` (`styles.css`) |
-| 2.4.11 Foco no oscurecido (nuevo en 2.2) | AA | ✅ | Contenido sticky mínimo (topbar 56 px) no cubre el elemento con foco |
-| 2.5.3 Etiqueta visible con nombre (nuevo en 2.2) | AA | ✅ | Botones con texto visible o `aria-label` coherente ("Mostrar/Ocultar contraseña") |
-| 2.5.8 Tamaño mínimo de objetivo (24 px, nuevo en 2.2) | AA | ✅ | Toggle contraseña 28×28 px · hamburguesa 40×40 px · cierre de cajón 36×36 px; axe `target-size` en verde |
-| 3.1.1 Idioma de la página | A | ✅ | `<html lang="es">` en `index.html` |
-| 3.2.2 Al recibir entrada | A | ✅ | Ningún cambio de contexto automático en submit (redirección explícita) |
-| 4.1.2 Nombre, rol, valor | A | ✅ | `aria-pressed` en toggles, `aria-expanded` en hamburguesa, `role="alert"` en errores condicionales |
-| 4.1.3 Mensajes de estado (nuevo en 2.2) | AA | ✅ | Errores condicionales con `role="alert"` (login, grabación, panel, admin, pacientes) |
+| 1.1.1 Contenido no textual | A | Si | Iconos Material Symbols con `aria-hidden="true"` + `aria-label` en botones solo-icono (`app-icon`) |
+| 1.3.1 Información y relaciones | A | Si | HTML semántico: `<aside>`, `<nav>`, `<main>`, `<header>`, etiquetas `<label>` en todos los formularios |
+| 1.3.2 Secuencia con sentido | A | Si | Orden DOM = orden visual (sin `order` de CSS en flujos de lectura) |
+| 1.4.1 Uso de color | A | Si | Estados de error/aviso combinan color + icono + texto (`.error`, `.aviso`) |
+| 1.4.3 Contraste mínimo (4.5:1) | AA | Si | **Fix 29/12**: `--ink-500` #64748b → `#5d6a7f` (4.34:1 → ≈5.0:1 sobre `--bg`); axe `color-contrast` en verde |
+| 1.4.4 Redimensionar texto (200%) | AA | Si | Unidades `rem`/`em` en tipografía; sin anchos fijos de texto |
+| 1.4.5 Imágenes de texto | AA | Si | Sin imágenes decorativas con texto (logo es texto + icono) |
+| 1.4.10 Reflow (320 px sin scroll horizontal) | AA | Si | **Test nuevo**: `reflow 320px` en `accesibilidad.spec.ts` sobre 4 rutas |
+| 1.4.11 Contraste de objetos no textuales | AA | Si | Bordes de inputs/botones ≥3:1 (`.line` vs superficie); axe `non-text-contrast` en verde |
+| 1.4.12 Espaciado de texto | AA | Si | Sin `line-height`/`letter-spacing` fijos en px que impidan el reescalado |
+| 2.1.1 Teclado | A | Si | Todo operable con teclado (inputs, botones, `<summary>`, toggle de contraseña) |
+| 2.4.1 Saltar bloques | A | Si | **Fix 29/12**: skip-link "Saltar al contenido principal" (visible solo con foco) → `#contenido-principal` |
+| 2.4.3 Orden de foco | A | Si | Orden de foco = orden visual en las 5 pantallas auditadas |
+| 2.4.7 Foco visible | AA | Si | `:focus-visible` global con outline 3px `--primary-500` (`styles.css`) |
+| 2.4.11 Foco no oscurecido (nuevo en 2.2) | AA | Si | Contenido sticky mínimo (topbar 56 px) no cubre el elemento con foco |
+| 2.5.3 Etiqueta visible con nombre (nuevo en 2.2) | AA | Si | Botones con texto visible o `aria-label` coherente ("Mostrar/Ocultar contraseña") |
+| 2.5.8 Tamaño mínimo de objetivo (24 px, nuevo en 2.2) | AA | Si | Toggle contraseña 28×28 px · hamburguesa 40×40 px · cierre de cajón 36×36 px; axe `target-size` en verde |
+| 3.1.1 Idioma de la página | A | Si | `<html lang="es">` en `index.html` |
+| 3.2.2 Al recibir entrada | A | Si | Ningún cambio de contexto automático en submit (redirección explícita) |
+| 4.1.2 Nombre, rol, valor | A | Si | `aria-pressed` en toggles, `aria-expanded` en hamburguesa, `role="alert"` en errores condicionales |
+| 4.1.3 Mensajes de estado (nuevo en 2.2) | AA | Si | Errores condicionales con `role="alert"` (login, grabación, panel, admin, pacientes) |
 
 *Resto de criterios A/AA (1.4.2 audio, 2.2.1 tiempo, 3.1.2 idioma de partes, 3.3.x etiquetado de errores):
 sin aparición en el alcance de la app (sin audio de fondo, sin límites de tiempo en formularios,
@@ -57,4 +57,4 @@ errores con literal en español).*
 
 - `npx playwright test e2e/accesibilidad.spec.ts` → **3 passed**
 - `npx playwright test` → **8 passed** (5 funcionales + 3 accesibilidad)
-- `npx ng build` limpio · `pytest tests/unit -q` → 91 passed
+- `npx ng build` limpio · `pytest tests/unit -q` → 94 passed

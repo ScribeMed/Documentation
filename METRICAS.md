@@ -123,8 +123,8 @@ La tesis exige *"control humano sobre los resultados generados por IA antes de s
 | Señal | Fuente | Umbral / regla | Exposición en la UI |
 |-------|--------|----------------|---------------------|
 | ① Confianza ASR | Promedio de `avg_logprob` de faster-whisper (columna `consultas.confianza_asr`; negativo, cercano a 0 = mejor) | banner si **< −1.0** | Pestaña Transcripción: aviso ámbar *"Confianza baja de la transcripción (ASR)"* |
-| ② Dudas del LLM | Campo `"dudas"` en la salida de Qwen2.5 (regla 6 del prompt) → `contenido.dudas` (no entra al Bundle FHIR) | lista no vacía | Pestaña Historia: *"⚠ Dudas detectadas — revisión manual"* |
-| ③ Confianza por entidad | Origen de cada entidad: reglas medspacy (`span._.target_rule`) = **alta** · NER estadístico spaCy = **baja** | `confianza == "baja"` | Chips ⚠ *"Baja confianza (revise)"* + subrayado punteado en el resaltado |
+| ② Dudas del LLM | Campo `"dudas"` en la salida de Qwen2.5 (regla 6 del prompt) → `contenido.dudas` (no entra al Bundle FHIR) | lista no vacía | Pestaña Historia: *"Dudas detectadas — revisión manual"* |
+| ③ Confianza por entidad | Origen de cada entidad: reglas medspacy (`span._.target_rule`) = **alta** · NER estadístico spaCy = **baja** | `confianza == "baja"` | Chips de alerta *"Baja confianza (revise)"* + subrayado punteado en el resaltado |
 
 **Reproducción** (desde `BackEnd/`): `.\.venv\Scripts\python.exe -m pytest tests/unit/test_hu22_senales.py -q` (7 tests)
 
@@ -168,11 +168,11 @@ Sin historias en el periodo ambos valores son `null` y la tarjeta muestra "—".
 
 | Métrica (Tabla 10) | Fórmula | Resultado |
 |---------------------|---------|-----------|
-| WER transcripción ASR | (S+I+D)/palabras_ref | ✅ **5.3%** (12/228, 5 clips TTS) — objetivo <15% |
-| F1-score NER | 2·P·R/(P+R) | ✅ **100.0%** (31/31; primera medición 82.4% antes de ampliar vocabulario) — objetivo >85% |
-| SUS | encuesta a médicos | ❌ no aplica aún (requiere usuarios) |
-| Cumplimiento de HU | HU aceptadas/30 | ✅ **97% pleno** (29/30) · **100% con parciales** *(Prioridad 6, 25/12)* |
-| Señales de confianza (HU22) | heurísticas documentadas | ✅ 3 señales operativas (ASR < −1.0, dudas LLM, origen NER) — umbrales sin calibrar con datos reales |
-| Tiempo de procesamiento | suma tiempos/consultas | ✅ audio 1.4s/14s · historia 22.5s (caliente) |
-| Completitud del registro (M1) | completos/obligatorios × 100 | ✅ calculada en el panel (`calidad.completitud_registro_pct`) *(28/12)* |
-| Tasa de corrección médica (M2) | editados/generados × 100 | ✅ calculada en el panel (`calidad.tasa_correccion_pct`) *(28/12)* |
+| WER transcripción ASR | (S+I+D)/palabras_ref | Si **5.3%** (12/228, 5 clips TTS) — objetivo <15% |
+| F1-score NER | 2·P·R/(P+R) | Si **100.0%** (31/31; primera medición 82.4% antes de ampliar vocabulario) — objetivo >85% |
+| SUS | encuesta a médicos | No aplica aún (requiere usuarios) |
+| Cumplimiento de HU | HU aceptadas/30 | Si **97% pleno** (29/30) · **100% con parciales** *(Prioridad 6, 25/12)* |
+| Señales de confianza (HU22) | heurísticas documentadas | Si 3 señales operativas (ASR < −1.0, dudas LLM, origen NER) — umbrales sin calibrar con datos reales |
+| Tiempo de procesamiento | suma tiempos/consultas | Si audio 1.4s/14s · historia 22.5s (caliente) |
+| Completitud del registro (M1) | completos/obligatorios × 100 | Si calculada en el panel (`calidad.completitud_registro_pct`) *(28/12)* |
+| Tasa de corrección médica (M2) | editados/generados × 100 | Si calculada en el panel (`calidad.tasa_correccion_pct`) *(28/12)* |

@@ -13,8 +13,8 @@ Usar **PostgreSQL con columna JSONB** para almacenar los recursos FHIR, junto co
 
 ## Consecuencias
 
-- ✅ JSONB almacena FHIR eficientemente con índices GIN
-- ✅ Integridad transaccional (las historias clínicas no se pierden)
-- ✅ Relaciones entre tablas (paciente → consultas → historias)
-- ✅ Maduro, bien documentado, gran comunidad
-- ❌ Menos flexible que MongoDB para esquemas cambiantes
+- JSONB almacena FHIR eficientemente con índices GIN
+- Integridad transaccional (las historias clínicas no se pierden)
+- Relaciones entre tablas (paciente → consultas → historias)
+- Maduro, bien documentado, gran comunidad
+- Menos flexible que MongoDB para esquemas cambiantes

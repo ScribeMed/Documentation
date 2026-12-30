@@ -14,8 +14,8 @@ La tesis especifica un despliegue 100% On-Premise por privacidad (Ley N° 29733 
 
 ## Consecuencias
 
-- ✅ Privacidad: los datos médicos crudos no salen de la clínica
-- ✅ Respaldo automático contra pérdida de datos
-- ✅ Funciona sin internet para la operación diaria
-- ❌ Complejidad adicional de configurar el backup
-- ❌ Google Drive recibe los PDFs exportados **sin cifrado previo** (solo TLS en tránsito; se recomienda cifrado previo como mejora)
+- Privacidad: los datos médicos crudos no salen de la clínica
+- Respaldo automático contra pérdida de datos
+- Funciona sin internet para la operación diaria
+- Complejidad adicional de configurar el backup
+- Google Drive recibe los PDFs exportados **sin cifrado previo** (solo TLS en tránsito; se recomienda cifrado previo como mejora)

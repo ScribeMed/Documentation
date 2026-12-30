@@ -21,8 +21,8 @@ Usar **Qwen2.5 14B-Instruct con cuantización Q4_K_M** vía Ollama (`qwen2.5:14b
 
 ## Consecuencias
 
-- ✅ Mejor rendimiento en español que Llama 3.1 8B
-- ✅ Más parámetros = mejor razonamiento (14B vs 8B)
-- ✅ Cabe en RTX 3070 con cuantización
-- ✅ RAG reduce alucinaciones en terminología médica
-- ❌ Menos popular que Llama 3 (menos tutoriales/comunidad)
+- Mejor rendimiento en español que Llama 3.1 8B
+- Más parámetros = mejor razonamiento (14B vs 8B)
+- Cabe en RTX 3070 con cuantización
+- RAG reduce alucinaciones en terminología médica
+- Menos popular que Llama 3 (menos tutoriales/comunidad)

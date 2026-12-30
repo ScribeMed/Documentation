@@ -49,8 +49,8 @@ Ver **ADR-0005**: cambio justificado con benchmark de 9 modelos; en español mé
 
 ## Conformidad conservada
 
-- ✅ Comunicación **HTTP/REST** frontend ↔ backend
-- ✅ JSON estructurado bajo **HL7/FHIR R4** (Bundle real con 5 recursos)
-- ✅ **On-Premise**: ningún dato clínico sale del equipo
-- ✅ Integración **OAuth 2.0 Service Account** con Google Drive
-- ✅ Metodología **SCRUM** con sprints e incrementos funcionales
+- Comunicación **HTTP/REST** frontend ↔ backend
+- JSON estructurado bajo **HL7/FHIR R4** (Bundle real con 5 recursos)
+- **On-Premise**: ningún dato clínico sale del equipo
+- Integración **OAuth 2.0 Service Account** con Google Drive
+- Metodología **SCRUM** con sprints e incrementos funcionales

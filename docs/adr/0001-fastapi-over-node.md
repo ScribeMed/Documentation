@@ -13,8 +13,8 @@ Usar **Python FastAPI como backend único**. Los módulos de IA (Whisper, MedSpa
 
 ## Consecuencias
 
-- ✅ Un solo lenguaje para todo el backend
-- ✅ FastAPI tiene async nativo (importante para operaciones de IA de larga duración)
-- ✅ Mejor ecosistema de IA en Python (spaCy, faster-whisper, chromadb)
-- ✅ Auto-documentación OpenAPI incluida
-- ❌ Menos ecosistema de librerías web que Node.js
+- Un solo lenguaje para todo el backend
+- FastAPI tiene async nativo (importante para operaciones de IA de larga duración)
+- Mejor ecosistema de IA en Python (spaCy, faster-whisper, chromadb)
+- Auto-documentación OpenAPI incluida
+- Menos ecosistema de librerías web que Node.js

@@ -164,20 +164,20 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
     - **Contraste completo tesis↔implementación**: `Documentation/MATRIZ-TRAZABILIDAD.md` (OG/OE1-OE5, 30 HU, épicas, métricas Tabla 10, exclusiones). Tras los quick wins: **53% HU pleno (16/30), 80% con parciales**
     - **HU17 consentimiento informado** (BackEnd `626aa13` + FrontEnd `2013de9`): FormControl `consent` (`requiredTrue`) + checkbox de atestación del médico (decisión del usuario: consentimiento verbal atestiguado, tesis literal), columna `consultas.consentimiento BOOLEAN` via ALTER TABLE en `init_db()`, backend rechaza `POST /audio` con **409** *"Se requiere consentimiento del paciente para iniciar la captura de audio"*
     - **HU23 roles reales**: `get_current_user_optional` + `/register` rechaza `role=admin` con **403** (solo admin sembrado lo crea — `SEED_ADMIN_USERNAME/PASSWORD` en .env, `_seed_admin()` en `init_db()`), `require_role(Role.medico, Role.admin)` en `POST /consultas/{id}/audio`, `POST /consultas/{id}/historia`, `PUT /historias/{id}/fhir` → enfermería solo lectura; 403 con texto exacto *"No cuenta con permisos para realizar esta acción"*
-    - **HU28**: botón **⬇ Descargar .json** en pestaña FHIR (`descargarJson()` con validación previa del JSON)
+    - **HU28**: botón **Descargar .json** en pestaña FHIR (`descargarJson()` con validación previa del JSON)
     - **Documentación**: `docs/adr/0006-desviaciones-arquitectonicas.md` (Node.js→FastAPI, microservicios→monolito modular, Docker parcial), `PLAN-CONTINUIDAD.md` (**entregable OE5**), GUIA-USUARIO actualizada (pasos consentimiento + descarga JSON)
     - **Tests**: **28/28 unitarios** (`tests/unit/test_auth_roles.py` nuevos: 9 tests de roles+consentimiento) + **E2E 2/2 en 19.2s** con pasos HU17 (deshabilitado→marcar→habilitado) y HU28 (descarga .json valida)
     - **Gotchas**: uvicorn sin `--reload` → reiniciar tras cambiar código; PowerShell rompe JSON inline hacia curl → escribirlo en archivo temporal y `--data-binary @file`; `Invoke-WebRequest -Form` no da acceso a la respuesta de error en PS 5.1 → usar curl.exe
 16. **VALIDACION CLINICA + AUDITORIA + METRICAS WER — plan de 5 bloques** (19-20/12/2026):
     - **HU20+HU21 "Guardar y Confirmar"** (BackEnd `a5eeffd` + FrontEnd `58e4f52`): columna `historias.secciones_revisadas JSONB` (ALTER en `init_db()`), `POST /historias/{id}/confirmar` — 400 literal *"Debe revisar todas las secciones antes de guardar"* si faltan las 3 secciones, 400 *"Campos pendientes: motivo_consulta, diagnostico, tratamiento"* si hay vacios; estado `revision → confirmada`. UI: checkboxes Anamnesis/Diagnostico/Tratamiento + boton deshabilitado hasta revisar + aviso literal; al regenerar la historia se limpian las secciones
-    - **HU13 auditoria con diff** (BackEnd): tabla `audit_log` (models/audit.py) + `_flatten`/`_diff_bundle` (rutas hoja tipo `entry[0].resource.code.text` → `{antes, despues}`) en `PUT /fhir` dentro de `try/except` — si el log falla la historia se guarda igual (escenario 2 literal); `GET /historias/{id}/audit`; UI: `<details>` "🕘 Historial de cambios" en pestaña FHIR
+    - **HU13 auditoria con diff** (BackEnd): tabla `audit_log` (models/audit.py) + `_flatten`/`_diff_bundle` (rutas hoja tipo `entry[0].resource.code.text` → `{antes, despues}`) en `PUT /fhir` dentro de `try/except` — si el log falla la historia se guarda igual (escenario 2 literal); `GET /historias/{id}/audit`; UI: `<details>` "Historial de cambios" en pestaña FHIR
     - **Quitar welcome de Angular** (FrontEnd): `app.html` = solo `<router-outlet/>`, `app.ts` sin `signal title`; budget anyComponentStyle 4kB→6kB
     - **OE4 WER = 5.3%** (BackEnd `scripts/wer/`): `referencias.txt` (5 textos, 228 palabras) + `make_clips.ps1` (TTS Windows Sabina es-MX, rates 0/-1/+1/-2/+2) + `measure_wer.py` (Levenshtein con el modulo productivo `transcriber.py`, normalizacion sin tildes) → 12/228 = **5.3%**; resultados en `Documentation/METRICAS.md`
     - **OE4 F1 NER — CERRADO = 100.0%**: `scripts/ner/` con `corpus.json` (8 textos), `annotate.py` (pre-carga predicciones, comandos `--add/--remove/--check`), `measure_f1.py` (span estricto, micro+macro). **Primera medicion: F1 = 82.4%** (P=100%, R=70%, 9 FN de vocabulario). El usuario reviso el gold (31 entidades) → ampliacion de vocabulario en `extractor.py` (+8 SYMPTOM, +3 CONDITION) → **F1 final = 100.0%** (31/31). Ambos numeros documentados en `METRICAS.md` con la limitacion de haber iterado sobre el mismo corpus
     - **Tests**: **44/44 unitarios** + **E2E 3/3** (22.9s): flujo completo, panel admin (HU24/HU29) y buscador de pacientes
     - **Gotchas**: `{1,+3}` no es formato valido en PowerShell `-f` (usar `{1,3}`); `<details>` colapsado → el contenido existe en DOM pero `toBeVisible` falla hasta hacer clic en el summary; el LLM (temp 0.2) a veces devuelve `tratamiento: []` → el prompt ahora exige los 3 campos HU20 nunca vacios + el E2E reintenta hasta 8 veces; PowerShell parsea `python -c "..."` con comillas anidadas → escribir script en archivo temporal; Ollama se cuelga si la GPU esta saturada (juegos/usar 7.8/8 GB VRAM) → reiniciar `S:\Ollama\ollama.exe` y verificar `nvidia-smi`; un juego corriendo ralentiza la generacion de 0.7s a 115s
 
-### ✅ Sprint extra (20/12/2026): HU24 + HU29
+### Sprint extra (20/12/2026): HU24 + HU29
 - **HU24 auditoria de accesos**: `models/access.py` (`access_log`: user_id nullable + username texto + accion `login|login_fallido|registro`), hook `_registrar_acceso()` en `auth.py` (try/except, nunca bloquea auth), `GET /auth/access-log` solo admin (ultimos 100 desc). Frontend: tabla con badges en `/admin`
 - **HU29 panel metricas IA**: `api/routers/admin.py` `GET /admin/metricas` solo admin → `volumen` (consultas), `entidades` (NER productivo sobre ultimas 100 transcripciones), `ediciones` (suma Python de `campos_editados` del audit_log — el diff es objeto, `jsonb_array_length` fallaria), `tiempos` (`duracion_transcripcion_s` + `duracion_generacion_s`, poblados con `time.perf_counter()`, ALTER en `init_db()`). Frontend: pagina `/admin` con `adminGuard` (rol=admin), tarjetas + tabla de accesos; tarjeta "Administracion" en dashboard solo para admin
 - **Fix HU20 robustez**: `SYSTEM_PROMPT` de `generate.py` ahora exige `motivo_consulta`/`diagnostico`/`tratamiento` nunca vacios (antes la regla 2 invitaba a dejarlos vacios)
@@ -186,21 +186,21 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 - Tests nuevos: `tests/unit/test_admin_hu24_hu29.py` (7) → **44/44**; E2E nuevo "panel de administracion" → **3/3**
 - Commits: BackEnd `4daa127`, FrontEnd `b12bb12`
 
-### ✅ Opcion C (20/12/2026): HU11 + HU22 + HU12 → EP-03 CERRADO
-- **HU11 edicion por campo** (BackEnd `f218f7a` + FrontEnd `9f12e31`): `PUT /historias/{id}/contenido` con whitelist `CAMPOS_EDITABLES` (motivo/sintomas/antecedentes/examen_fisico/diagnostico/tratamiento/seguimiento/alergias), 400 literal *"El campo Diagnostico no puede estar en blanco"* para obligatorios (ETIQUETAS_OBLIGATORIOS), `HistoriaClinica.model_validate` + `build_bundle` para reconstruir FHIR, `status="revision"`, desmarca la seccion editada (mapa SECCIONES_DE_CAMPO → HU21), diff HU13 en try/except; frontend: ✏️ por campo → textarea + Aplicar/Cancelar + `updateContenido()`
-- **HU22 3 senales de baja confianza**: ① `transcribe()` ahora retorna `(texto, confianza_asr)` = promedio de `segment.avg_logprob` → columna `consultas.confianza_asr` (ALTER en init_db), banner en frontend si `< -1.0`; ② SYSTEM_PROMPT regla 6 + campo `"dudas": []` → `HistoriaClinica.dudas` (solo contenido, NO va al FHIR) → banner *"Dudas detectadas — revision manual"*; ③ `extract_entities` agrega `confianza` por origen: `span._.target_rule is not None` (regla medspacy) = alta, NER estadistico spaCy = baja, SECTION = alta → chips ⚠ + subrayado punteado. Umbrales heuristicos documentados en METRICAS.md (calibracion con datos reales = pendiente)
+### Opcion C (20/12/2026): HU11 + HU22 + HU12 → EP-03 CERRADO
+- **HU11 edicion por campo** (BackEnd `f218f7a` + FrontEnd `9f12e31`): `PUT /historias/{id}/contenido` con whitelist `CAMPOS_EDITABLES` (motivo/sintomas/antecedentes/examen_fisico/diagnostico/tratamiento/seguimiento/alergias), 400 literal *"El campo Diagnostico no puede estar en blanco"* para obligatorios (ETIQUETAS_OBLIGATORIOS), `HistoriaClinica.model_validate` + `build_bundle` para reconstruir FHIR, `status="revision"`, desmarca la seccion editada (mapa SECCIONES_DE_CAMPO → HU21), diff HU13 en try/except; frontend: edicion por campo → textarea + Aplicar/Cancelar + `updateContenido()`
+- **HU22 3 senales de baja confianza**: ① `transcribe()` ahora retorna `(texto, confianza_asr)` = promedio de `segment.avg_logprob` → columna `consultas.confianza_asr` (ALTER en init_db), banner en frontend si `< -1.0`; ② SYSTEM_PROMPT regla 6 + campo `"dudas": []` → `HistoriaClinica.dudas` (solo contenido, NO va al FHIR) → banner *"Dudas detectadas — revision manual"*; ③ `extract_entities` agrega `confianza` por origen: `span._.target_rule is not None` (regla medspacy) = alta, NER estadistico spaCy = baja, SECTION = alta → chips de alerta + subrayado punteado. Umbrales heuristicos documentados en METRICAS.md (calibracion con datos reales = pendiente)
 - **HU12 cache offline**: `confirmar()` con `err.status === 0` → `localStorage['scribemed_pendiente_{id}']` + literal *"Error de red: La historia se ha guardado localmente, intente sincronizar mas tarde"*; al confirmar bien se limpia el pendiente
 - Tests: +9 HU11 (`test_editar_contenido_hu11.py`) +7 HU22 (`test_hu22_senales.py`) → **60/60**; E2E: paso edicion HU11 (aplicar + 400 literal) + HU12 (`page.route` abort → mensaje + localStorage → unroute → reintento OK + limpieza) → **3/3 verdes**
-- Docs: MATRIZ → **24/30 = 80% pleno / 97% con parciales / 88% ponderado**, solo HU27 ❌, EP-03 ✅; METRICAS.md seccion 3 (senales de confianza)
+- Docs: MATRIZ → **24/30 = 80% pleno / 97% con parciales / 88% ponderado**, solo HU27 incumplida, EP-03 cumplidas; METRICAS.md seccion 3 (senales de confianza)
 - Gotchas: `build_bundle` espera `birth_date` como `date` (no str); columna nueva requiere reiniciar uvicorn para que `init_db()` aplique el ALTER (los tests no corren lifespan); con el prompt de `dudas` el E2E sube de 26s a ~2.9m
 
-### ✅ Fix UX (21/12/2026): 2a consulta de paciente existente + agrupacion
+### Fix UX (21/12/2026): 2a consulta de paciente existente + agrupacion
 - **Bug reportado**: el paso 1 de `/grabacion` siempre llamaba `createPatient` → con un DNI ya registrado el backend devolvia **409** *"Ya existe un paciente con ese DNI"* y la consulta nunca se creaba (imposible atender una segunda cita)
 - **Solucion** (FrontEnd `c6c2403`, sin cambios de backend):
-  - Paso 1: boton **"🔍 Buscar paciente por DNI"** → tarjeta *"✅ Paciente existente"* (nombre, DNI, edad) y solo falta marcar consentimiento; si no existe → aviso *"No existe paciente con ese DNI — se registrará como nuevo paciente"*
+  - Paso 1: boton **"Buscar paciente por DNI"** → tarjeta *"Paciente existente"* (nombre, DNI, edad) y solo falta marcar consentimiento; si no existe → aviso *"No existe paciente con ese DNI — se registrará como nuevo paciente"*
   - `startRecording()`: fallback si `createPatient` devuelve **409** → reutiliza el paciente existente y crea la consulta igual
-  - Ficha del paciente: boton **"🎙️ Nueva consulta"** → `/grabacion?patient_id=X` (salta el formulario, carga al paciente)
-  - Dashboard: **"Ultimas consultas (agrupadas por paciente)"** — `tr.grupo` con cabecera 👤 nombre + chip de conteo + enlace "Ver ficha →", debajo sus consultas
+  - Ficha del paciente: boton **"Nueva consulta"** → `/grabacion?patient_id=X` (salta el formulario, carga al paciente)
+  - Dashboard: **"Ultimas consultas (agrupadas por paciente)"** — `tr.grupo` con cabecera con nombre + chip de conteo + enlace "Ver ficha →", debajo sus consultas
 - E2E: 4o test *"paciente existente admite una segunda consulta y el panel agrupa por paciente"* → **4/4 verdes**; GUIA-USUARIO secciones 3 y 4.1 actualizadas
 
 ---
@@ -253,17 +253,17 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 
 ## 6. Trabajo Pendiente (proximos pasos)
 
-### Sprints 1 al 6 + cierre de brechas + validacion clinica + Opcion C: COMPLETADOS (18-20/12/2026) ✅
+### Sprints 1 al 6 + cierre de brechas + validacion clinica + Opcion C: COMPLETADOS (18-20/12/2026)
 Ver seccion 4. El proyecto esta funcional de punta a punta:
 - Flujo completo E2E verificado con Playwright (4/4): registro -> consentimiento -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> **edicion por campo (HU11)** -> **confirmar (HU20/21)** con **cache offline (HU12)** -> PDF + descarga JSON + **panel admin (HU24/HU29)** + buscador pacientes + **2a consulta de paciente existente y agrupacion por paciente**
 - **60 tests unitarios** + 4 E2E en verde
 - Documentacion: README, GLOSSARY, 6 ADRs, GUIA-USUARIO, MATRIZ-TRAZABILIDAD, **METRICAS.md (WER 5.3% + F1 100% + senales HU22)**, PLAN-CONTINUIDAD (OE5), plan/
-- Cumplimiento HU: **97% pleno (29/30)**, 100% con parciales, 98% ponderado; sin HUs ❌; **EP-03 y EP-05 ✅** *(Prioridad 6, 25/12)*
+- Cumplimiento HU: **97% pleno (29/30)**, 100% con parciales, 98% ponderado; sin HUs incumplidas; **EP-03 y EP-05** *(Prioridad 6, 25/12)*
 
 ### Pendientes de la tesis (priorizados en MATRIZ-TRAZABILIDAD.md seccion 7)
 - **OE4: CERRADO** (WER 5.3% + F1 100% en `METRICAS.md`; SUS documentado como no aplica aún — requiere médicos)
 - **HU24 + HU29: CERRADOS** (20/12/2026) — ver seccion 4 "Sprint extra"
-- **HU11 + HU22 + HU12: CERRADOS** (20/12/2026) — ver seccion 4 "Opcion C"; **EP-03 ✅**
+- **HU11 + HU22 + HU12: CERRADOS** (20/12/2026) — ver seccion 4 "Opcion C"; **EP-03**
 - Baja prioridad: HU08 timeout ~20s (hoy 300s documentado), Docker completo, SUS con medicos, calibracion de umbrales HU22 con datos reales
 
 ### Posibles mejoras futuras (fuera del alcance de la tesis)
@@ -295,7 +295,7 @@ Ver seccion 4. El proyecto esta funcional de punta a punta:
 
 ---
 
-## 9. Rediseño visual del FrontEnd (21/12/2026) ✅
+## 9. Rediseño visual del FrontEnd (21/12/2026)
 
 Reemplazo total de emojis por iconos profesionales + layout nuevo + responsive:
 
@@ -314,19 +314,19 @@ Reemplazo total de emojis por iconos profesionales + layout nuevo + responsive:
 
 **Auditoría (Fases A–D completadas)** con skill `code-review` (ejes Spec + Standards) + recorrido UX (16 capturas Playwright):
 
-- **Spec: 7✅ / 15⚠️ / 8❌** de 30 HUs (la MATRIZ-TRAZABILIDAD decía 80% pleno: inflada). ✅ plenos: HU05, HU11, HU13, HU17, HU20, HU21, HU22. ❌: HU04, HU08, HU16, HU19, HU25, HU26, HU27, HU30. Patrón dominante: mensajes/botones no literales (~17 HUs).
+- **Spec: 7 cumplidas / 15 parciales / 8 incumplidas** de 30 HUs (la MATRIZ-TRAZABILIDAD decía 80% pleno: inflada). Cumplidas: HU05, HU11, HU13, HU17, HU20, HU21, HU22. Incumplidas: HU04, HU08, HU16, HU19, HU25, HU26, HU27, HU30. Patrón dominante: mensajes/botones no literales (~17 HUs).
 - **Standards**: 8 hallazgos (3 duros: READMEs desactualizados A2/A3, commit `4029ae5` sin Conventional Commits) + 43 code smells (peor: Duplicated Code ×18 y Shotgun Surgery — agregar un campo de la historia toca 6 archivos en 2 repos).
 - **UX**: flujo coherente; hallazgos: HU01 literal incorrecto, HU23 redirect silencioso en `/admin`, HU16 validación silenciosa, HU14 sin pantalla de historial, redundancia "Nueva consulta" en móvil.
 - Plan de correcciones por prioridades: Prioridad 1 (literales) · Prioridad 2 (HU08 + HU27) · Prioridad 3 (HU04/16/19/24/29/18) · Prioridad 4 (HU25/26/30 + gestión de usuarios) · Prioridad 5 (READMEs, smells, ADRs). Detalle completo en conversación/Fase D.
 
-### ✅ HU08 — Timeout en dos niveles (Opción A, implementado 22/12/2026)
+### HU08 — Timeout en dos niveles (Opción A, implementado 22/12/2026)
 
 - **BackEnd**: `ai/llm/client.py` reescrito con `stream=True` y `LLMTimeoutError(LLMError)`: nivel 1 = primer token en `LLM_FIRST_TOKEN_TIMEOUT=20`s (httpx read timeout; el "ej. 20 segundos" de la tesis donde tiene sentido) y nivel 2 = tope total `LLM_TIMEOUT_SECONDS=180` (env; calibrado: promedio real 92.74s). Eliminado `timeout=600.0`. `warmup()` relaja ambos (900s) por la carga en frío. `api/routers/consultas.py`: `LLMTimeoutError` → **HTTP 504** con literal *"El servicio de inteligencia artificial tardó demasiado, presione el botón para reintentar"*; la consulta vuelve a `transcrita` (reintentable).
 - **FrontEnd**: `grabacion` — nuevo paso `error` = estado **"Error en el procesamiento"** con botón **"Reintentar"** (reintenta `generateHistoria`) + "Ver transcripción" (refuerza HU18); banner global oculto en ese paso. `consulta-detalle` — nueva señal `genError` (antes `error()` sustituía toda la página = callejón sin salida): el literal se muestra junto al botón "Generar historia clínica" que sigue habilitado.
 - **Tests**: `tests/unit/test_hu08_timeout.py` (8 tests: stream OK, config de timeouts, primer token, tope total, subclase de LLMError, 504 literal, status tras timeout). Suite **68/68** verdes.
 - **Docs**: `METRICAS.md` nueva sección 5 "Tiempo de generación y timeout (HU08)" con la calibración y su justificación (Tabla 9 procedimiento 2); Resumen renumerado a6.
 
-### ✅ Prioridad 1 — literales de tesis en la UI (completada 22/12/2026)
+### Prioridad 1 — literales de tesis en la UI (completada 22/12/2026)
 
 Todos verificados uno a uno contra `tesis_texto.txt` (coincidencia exacta):
 
@@ -339,12 +339,12 @@ Todos verificados uno a uno contra `tesis_texto.txt` (coincidencia exacta):
 - **HU23**: `adminGuard` ya no redirige en silencio → navega con `?aviso=permisos` y el dashboard muestra *"No cuenta con permisos para realizar esta acción"* + limpia la URL.
 - E2E actualizado a los nuevos literales (5/5). Triada verde: pytest 68/68 · ng build limpio · E2E 5/5.
 
-### ✅ Prioridad 2 — HU27 sincronización (completada 22/12/2026)
+### Prioridad 2 — HU27 sincronización (completada 22/12/2026)
 
 - **HU27 (EP-03)** en `dashboard.component.ts`: al entrar lee las claves `scribemed_pendiente_*` del localStorage; si hay alguna muestra el aviso *"Registro pendiente de sincronización"* con botón **"Sincronizar"** que reenvía `confirmarHistoria` por cada pendiente y limpia la clave (éxito → literal HU12 *"Historia clínica guardada con éxito"*; fallo → mensaje de error y los pendientes permanecen). Escenario 2 (sin pendientes) → sin alerta.
 - **E2E**: el flujo HU12 del test 1 ahora sincroniza desde el panel (redirect a `/dashboard`, clic Sincronizar, pendiente limpio, detalle con badge "historia confirmada"); test 4 verifica el escenario 2. 5/5 verdes. Commit FrontEnd `840c25c`.
 
-### ✅ Prioridad 3 — HUs medianos (completada 22/12/2026)
+### Prioridad 3 — HUs medianos (completada 22/12/2026)
 
 Literales verificados contra `tesis_texto.txt`:
 
@@ -357,7 +357,7 @@ Literales verificados contra `tesis_texto.txt`:
 - **Tests**: BackEnd +3 (`test_admin_hu24_hu29.py` → 10/10; suite **71/71**). E2E ampliado: HU16 (test 1), HU04 con `route.abort()` acotado a `/api/v1/consultas/*` (test 1), HU29+HU24 (test 2) y aviso HU23 al final del test 2 — **5/5 verdes**.
 - Commits: BackEnd `ef72bfb` · FrontEnd `e2d44be`.
 
-### ✅ Prioridad 4 — HUs grandes (completada 22/12/2026)
+### Prioridad 4 — HUs grandes (completada 22/12/2026)
 
 - **HU25** (BackEnd + `admin`): `system_config` + `core/purge.py` — `PUT /admin/config` guarda la política (`purga_max_age_hours`), la aplica al instante (purga real de `consulta_*` en temp) y la registra en `system_log`; hilo daemon en el lifespan purga cada 5 min. UI: sección *"Configuración del sistema"* con horas + **"Guardar política"**.
 - **HU30** (BackEnd + `admin`): `core/backup.py` — respaldo lógico JSON a `./backups/scribemed_backup_<fecha>.json`, registro en `system_log` con `exito=True/False` (si falla, el panel muestra la alerta *"Última copia de seguridad falló: …"*); programador que reprograma según `backup_frecuencia_dias`. UI: días + **"Guardar frecuencia"** + fecha del último respaldo.
@@ -366,7 +366,7 @@ Literales verificados contra `tesis_texto.txt`:
 - **Tests**: BackEnd +10 (`test_hu25_hu30_mantenimiento.py` → suite **81/81**). E2E: HU26 en test 1 (borrador en localStorage), HU25/HU30/HU23 en test 2 (política, frecuencia, creación de usuario) — **5/5 verdes**.
 - Commits: BackEnd `666a6e8` · FrontEnd `1eaf9d3`.
 
-### ✅ Prioridad 5 — Standards (completada 23/12/2026)
+### Prioridad 5 — Standards (completada 23/12/2026)
 
 - **READMEs A2/A3** reescritos con la estructura real: FrontEnd (8 pages, guards `auth`/`rol`, tabla de 8 rutas, comandos de verificación) y BackEnd (estructura `api/`·`ai/`·`core/`·`models/`, tabla de ~23 endpoints, sección de mantenimiento automático HU25/HU30, comando de tests).
 - **Smells**: nuevos módulos compartidos `FrontEnd/src/app/shared/resaltado.ts` (funciones puras `contarEntidades`/`resaltadoOk`/`highlightedHtml` con `marcarBaja` para la clase `ent-baja` de HU22) y `shared/errores.ts` (`mensajeDeError(err, porDefecto)`); `grabacion` y `consulta-detalle` delegan ahí (sin duplicados) y **17** `err?.error?.detail ?? …` de 7 componentes pasan a `mensajeDeError`; se eliminó el método privado `escapar` sin uso.
@@ -376,7 +376,7 @@ Literales verificados contra `tesis_texto.txt`:
 - **Triada verde**: pytest **81/81** · `ng build` limpio · E2E **5/5**.
 - Commits: BackEnd `6e91edb` · FrontEnd (refactor compartido).
 
-### ✅ Prioridad 6 — re-auditoria Spec + Standards + UX (completada 25-27/12/2026)
+### Prioridad 6 — re-auditoria Spec + Standards + UX (completada 25-27/12/2026)
 
 Correccion de los 40 hallazgos de la re-auditoria (ejes Spec/Standards de la skill `code-review` + recorrido UX). B4 (semilla admin) quedo excluido por decision del usuario.
 
@@ -384,10 +384,10 @@ Correccion de los 40 hallazgos de la re-auditoria (ejes Spec/Standards de la ski
 - **FrontEnd**: `app.routes.ts` + `login.component.ts` + `auth.service.ts` — ruta `/register` eliminada, sin link de registro (nota *"Los usuarios los crea el administrador"*) y `register()` fuera del servicio; `grabacion` — HU16 boton paso 1 **"Continuar"** (crea paciente/consulta SIN `audio.start()`), HU02 paso 2 **"Iniciar grabacion"** via `iniciarAudio()` con literal de permisos de microfono, rama muerta `JSON.stringify` eliminada; `consulta-detalle` — HU10 fallback (`campos` sin ninguna de 8 claves → aviso *"Formato de secciones no reconocido"* + seccion unica **"Resumen Clínico"**, sin boton editar), HU19 contador `intentosGeneracion` (2º fallo → literal + boton **"Reintentar"**), HU26 boton **"Restaurar borrador"** si existe `scribemed_borrador_<id>` sin confirmar, C2 catch de `localStorage` → *"No fue posible guardar el borrador"*, C3 literal JSON sin sufijo, `backupDrive` → `mensajeDeError`, `pdfMsg`/`pdfError` separados (clase dinamica ok/error); `pacientes` — HU14 titulo **"Historial de Consultas"** + Enter + literal *"No se encontraron consultas previas para el criterio de búsqueda ingresado"*; `admin` — HU24 `accessLog(desde?,hasta?)` con `buscarAccesos()` async (filtro en servidor, sin filtro cliente); **D3**: `createPatient`/`PatientCreate` movidos de `consulta.service.ts` a `paciente.service.ts`.
 - **Tests**: nuevo `tests/unit/helpers.py` (`admin_headers()` + `registrar(role)`), 8 `_register` delegados, `test_registro_restringido_a_admin` (403 anonimo + 403 medico), `test_hu24_filtro_de_fechas_en_servidor`, `test_hu05_huerfano_se_purga_en_el_cron` → **83/83**.
 - **E2E**: test 1 seccion 1 reescrita (registro via API con token admin + assert 403 anonimo + login UI), botones `'Continuar'`, literal HU14.
-- **Docs**: MATRIZ-TRAZABILIDAD reescrita (**29/30 ✅, 1/30 ⚠️ HU08, 0 ❌ → 97%/100%/98%**), README FrontEnd (sin registro, D3 services), README BackEnd (registro solo-admin).
+- **Docs**: MATRIZ-TRAZABILIDAD reescrita (**29/30 cumplidas, 1/30 parcial (HU08), 0 incumplidas → 97%/100%/98%**), README FrontEnd (sin registro, D3 services), README BackEnd (registro solo-admin).
 - Commits: BackEnd `fix:`/`feat:` · FrontEnd · Documentation (ver seccion 5).
 
-### ✅ Prioridad 7 — bloque de sustentacion (completada 28/12/2026)
+### Prioridad 7 — bloque de sustentacion (completada 28/12/2026)
 
 Bloque aprobado "antes de la sustentacion" de la re-auditoria Spec (metrics Tabla 10 + R01 + HU10/HU17 + H12 + A2) + UX M1-M6 (aprobados 28/12). El resto (UX G1-G7, Standards A1/A3/B1-B23, Spec H3-H9/H11, scope creep) queda como backlog sin aprobar.
 
@@ -399,7 +399,7 @@ Bloque aprobado "antes de la sustentacion" de la re-auditoria Spec (metrics Tabl
 - **UX M1-M6** (FrontEnd): M1 miga "Volver al panel" en `/consultas/:id` · M2 boton "Cancelar consulta" en el paso 2 de `/grabacion` (confirm si hay audio) · M3 "Ir a Nueva consulta"/"Volver al panel" en los 3 estados vacios de consulta pendiente · M4 literal HU14 + "Ningun paciente coincide con «criterio»" · M5 404 -> "Consulta no encontrada" + "Volver al panel" (otros errores: reintento HU04 + volver) · M6 paginacion de 50 con "Mostrando X de Y" + "Mostrar mas" en `/pacientes` y tablas de `/admin`, listas con lo mas reciente primero.
 - **Triada verde**: pytest **91/91** · `ng build` limpio · E2E **5/5**.
 
-### ✅ Fase final pre-sustentacion — Fases 1-5 (completada 29/12/2026)
+### Fase final pre-sustentacion — Fases 1-5 (completada 29/12/2026)
 
 Plan consolidado aprobado por el usuario ("procede"/"continua"), ejecutado sin volver a preguntar. Recuperacion de detalle con 2 sub-agentes read-only (Spec H3-H9/H11/H13 · Standards A2/A5/A6/A7 + B1-B13; H1/H2/H12 y A4 confirmados cerrados).
 
@@ -411,7 +411,7 @@ Plan consolidado aprobado por el usuario ("procede"/"continua"), ejecutado sin v
 - **Triada verde**: pytest **91/91** · `ng build` limpio (sin warnings) · E2E **8/8** (5 funcionales + 3 accesibilidad).
 - **Docs**: MATRIZ-TRAZABILIDAD (fecha, OE3 91+8, HU05/09/10/12/14/18/29, desviaciones ADR-0005/0006, seccion "Cerrados 29/12") · `plan/scribemed-auditoria-fases.md` (seccion Fase final) · READMEs ×3.
 
-### ✅ Fase de cierre - plan v2 (completada 30/12/2026)
+### Fase de cierre - plan v2 (completada 30/12/2026)
 
 Plan aprobado por el usuario ("aprueba, ejecuta"): 3 bloques (cosmeticos + scope creep + code-review final).
 
@@ -423,9 +423,9 @@ Plan aprobado por el usuario ("aprueba, ejecuta"): 3 bloques (cosmeticos + scope
 
 ### Estado final
 
-1. ~~Prioridad 1 — literales~~ ✅ · 2. ~~Prioridad 2 — HU08 + HU27~~ ✅ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ ✅ · 4. ~~Prioridad 4 — HU25/26/30/23~~ ✅ · 5. ~~Prioridad 5 — Standards~~ ✅ · 6. ~~Prioridad 6 — re-auditoria Spec/Standards/UX~~ ✅ · 7. ~~Prioridad 7 — bloque de sustentacion~~ ✅ · 8. ~~Fase final pre-sustentacion (Fases 1-5)~~ ✅.
-- **Plan aprobado completo.** Triada verde: pytest **91/91** · `ng build` limpio · E2E **8/8**.
-- **Backlog restante**: scope creep (RAG, FHIR-edit, directorio) · HU08 ⚠️ (timeout, desviacion documentada) · SUS ❌ (requiere medicos reales) · cosméticos (404 consola 1a carga, "MEDICO ID 1", ruido externo `/health`).
+1. ~~Prioridad 1 — literales~~ · 2. ~~Prioridad 2 — HU08 + HU27~~ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ · 4. ~~Prioridad 4 — HU25/26/30/23~~ · 5. ~~Prioridad 5 — Standards~~ · 6. ~~Prioridad 6 — re-auditoria Spec/Standards/UX~~ · 7. ~~Prioridad 7 — bloque de sustentacion~~ · 8. ~~Fase final pre-sustentacion (Fases 1-5)~~ · 9. ~~Cierre plan v2: cosméticos B1-B3 + scope creep como valor agregado + code-review final~~.
+- **Plan aprobado completo.** Triada verde: pytest **94/94** · `ng build` limpio · E2E **8/8**.
+- **Backlog restante**: HU08 parcial (timeout, desviacion documentada) · SUS pendiente (requiere medicos reales). Cerrados el 30/12: cosméticos B1-B3 (favicon SVG, `medico_nombre`, alias `/health` + `/v1/models`) y scope creep documentado como valor agregado (MATRIZ seccion 8).
 
 ---
 

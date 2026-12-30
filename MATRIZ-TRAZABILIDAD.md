@@ -2,7 +2,7 @@
 
 - **Fecha**: 19/12/2026 · **Última actualización**: 29/12/2026 (Fase final pre-sustentación: botón contraseña, UX G1–G7, WCAG 2.2 AA, Spec H3–H13, Standards A/B)
 - **Fuente**: `TI_Jave_Alejandro_Espinoza_Kevin.docx` (objetivos, 30 HU, épicas, cronograma, métricas, exclusiones)
-- **Leyenda**: ✅ cumplido · ⚠️ parcial · ❌ no cumplido
+- **Leyenda**: Cumplido · Parcial · No cumplido
 
 ---
 
@@ -10,12 +10,12 @@
 
 | Objetivo | Estado | Evidencia |
 |----------|--------|-----------|
-| **OG**: App web NLP para registro de información médica en consultas ambulatorias (Lima) | ✅ | Sistema completo: grabar → transcribir → estructurar → exportar |
-| **OE1**: Analizar técnicas, modelos y herramientas de NLP | ✅ | Benchmark de 9 modelos LLM (`scripts/bench_llm.py`, `bench_ctx.py`), ADR-0005 |
-| **OE2**: Diseñar app que identifique/extraiga síntomas, diagnósticos, tratamientos | ✅ | NER medspacy (~140 términos) + LLM con prompt anti-alucinación + resaltado en UI |
-| **OE3**: Desarrollar con pruebas de concepto | ✅ | **94 tests unitarios + 8 E2E Playwright** (5 funcionales + 3 accesibilidad WCAG) + E2E manual del pipeline completo |
-| **OE4**: Validar que extraiga y estructure correctamente (con métricas) | ✅ | **WER = 5.3%** y **F1 NER = 100%** (primera medición 82.4%) en `METRICAS.md`; SUS documentado como no aplica aún (requiere médicos) |
-| **OE5**: Elaborar plan de continuidad (soporte/mantenimiento) | ✅ | `Documentation/PLAN-CONTINUIDAD.md` (monitoreo, respaldos, incidentes, roles) |
+| **OG**: App web NLP para registro de información médica en consultas ambulatorias (Lima) | Si | Sistema completo: grabar → transcribir → estructurar → exportar |
+| **OE1**: Analizar técnicas, modelos y herramientas de NLP | Si | Benchmark de 9 modelos LLM (`scripts/bench_llm.py`, `bench_ctx.py`), ADR-0005 |
+| **OE2**: Diseñar app que identifique/extraiga síntomas, diagnósticos, tratamientos | Si | NER medspacy (~140 términos) + LLM con prompt anti-alucinación + resaltado en UI |
+| **OE3**: Desarrollar con pruebas de concepto | Si | **94 tests unitarios + 8 E2E Playwright** (5 funcionales + 3 accesibilidad WCAG) + E2E manual del pipeline completo |
+| **OE4**: Validar que extraiga y estructure correctamente (con métricas) | Si | **WER = 5.3%** y **F1 NER = 100%** (primera medición 82.4%) en `METRICAS.md`; SUS documentado como no aplica aún (requiere médicos) |
+| **OE5**: Elaborar plan de continuidad (soporte/mantenimiento) | Si | `Documentation/PLAN-CONTINUIDAD.md` (monitoreo, respaldos, incidentes, roles) |
 
 ---
 
@@ -23,28 +23,28 @@
 
 | Elemento de la tesis | Implementado | Estado |
 |----------------------|--------------|--------|
-| Frontend **Angular** | Angular 22.3 standalone + signals | ✅ |
-| API Gateway en **Node.js** | **FastAPI (Python) único** | ⚠️ desviación |
-| **Microservicios Python** separados (ASR/NER/LLM) | Paquete `ai/` modular en un servicio (monolito modular) | ⚠️ desviación |
-| **Whisper** ASR | faster-whisper 1.2.1 (GPU CUDA + fallback CPU) | ✅ |
-| **MedSpacy** NER | spaCy `es_core_news_sm` + medspacy TargetMatcher/Sectionizer | ✅ |
-| **Llama 3** LLM | **Qwen2.5 14B Q4_K_M** (benchmark superó a Llama 3.1-8B en español) | ⚠️ desviación (ADR-0005) |
-| **PostgreSQL** | PostgreSQL 16 (Docker `scribemed-db`) + JSONB | ✅ |
-| **Docker** orquestando todo el sistema | Solo PostgreSQL containerizado; `docker/` existe sin servicios completos | ⚠️ parcial |
-| Despliegue **On-Premise / privacidad** | Todo local (Ollama + ChromaDB + DB); sin envío a la nube | ✅ |
-| Comunicación **HTTP REST** | REST/JSON con JWT | ✅ |
-| JSON emulando **HL7/FHIR** | **Bundle FHIR R4 real** con 5 recursos validados | ✅ (supera lo pedido) |
-| Integración **OAuth 2.0 Service Account → Google Drive** | Service Account (`drive.file`), endpoint `POST /consultas/{id}/backup` | ✅ (503 si sin credenciales) |
-| **PDF** de historia clínica | ReportLab A4 (paciente + secciones + resumen FHIR) | ✅ |
-| **Edición manual** por el médico | ✏️ por campo en pestaña Historia (HU11) + JSON FHIR completo editable con validación en vivo (Guardar/Restaurar) | ✅ |
-| Metodología **SCRUM/Kanban** | 6 sprints (tesis: Sprint 0–3) — misma metodología, granularidad distinta | ✅ |
-| App **responsivo** | Layouts con grid/auto-fit; validado en desktop, no en móvil | ⚠️ parcial |
+| Frontend **Angular** | Angular 22.3 standalone + signals | Si |
+| API Gateway en **Node.js** | **FastAPI (Python) único** | Desviacion documentada |
+| **Microservicios Python** separados (ASR/NER/LLM) | Paquete `ai/` modular en un servicio (monolito modular) | Desviacion documentada |
+| **Whisper** ASR | faster-whisper 1.2.1 (GPU CUDA + fallback CPU) | Si |
+| **MedSpacy** NER | spaCy `es_core_news_sm` + medspacy TargetMatcher/Sectionizer | Si |
+| **Llama 3** LLM | **Qwen2.5 14B Q4_K_M** (benchmark superó a Llama 3.1-8B en español) | Desviacion documentada (ADR-0005) |
+| **PostgreSQL** | PostgreSQL 16 (Docker `scribemed-db`) + JSONB | Si |
+| **Docker** orquestando todo el sistema | Solo PostgreSQL containerizado; `docker/` existe sin servicios completos | Parcial |
+| Despliegue **On-Premise / privacidad** | Todo local (Ollama + ChromaDB + DB); sin envío a la nube | Si |
+| Comunicación **HTTP REST** | REST/JSON con JWT | Si |
+| JSON emulando **HL7/FHIR** | **Bundle FHIR R4 real** con 5 recursos validados | Si (supera lo pedido) |
+| Integración **OAuth 2.0 Service Account → Google Drive** | Service Account (`drive.file`), endpoint `POST /consultas/{id}/backup` | Si (503 si sin credenciales) |
+| **PDF** de historia clínica | ReportLab A4 (paciente + secciones + resumen FHIR) | Si |
+| **Edición manual** por el médico | Edición por campo en pestaña Historia (HU11) + JSON FHIR completo editable con validación en vivo (Guardar/Restaurar) | Si |
+| Metodología **SCRUM/Kanban** | 6 sprints (tesis: Sprint 0–3) — misma metodología, granularidad distinta | Si |
+| App **responsivo** | Layouts con grid/auto-fit; validado en desktop, no en móvil | Parcial |
 
 ---
 
 ## 3. Matriz de 30 Historias de Usuario
 
-### ✅ Cumplidas (29/30)
+### Cumplidas (29/30)
 
 | HU | Requisito | Evidencia |
 |----|-----------|-----------|
@@ -63,7 +63,7 @@
 | HU18 | Estados visibles por etapa + estado de error | Steps `paciente→grabacion→transcribiendo→resultado→generando→historia` + badges; **fallo de generación → estado `error_procesamiento` con literal "Error en el procesamiento"** (H8, 29/12) |
 | HU19 | Reintentar procesamiento conservando información | Botón re-ejecuta sin perder transcripción/entidades; **contador de intentos**: 2.º fallo consecutivo muestra *"No fue posible completar el procesamiento, intente nuevamente más tarde"* y el botón pasa a decir **"Reintentar"** (grabación y pestaña Historia) *(25/12)* |
 | HU23 | Admin crea usuarios y **permisos aplicados por rol** | `require_role()` activo en escritura clínica (→ 403 *"No cuenta con permisos..."*); **registro solo-admin**: `POST /auth/register` exige token de admin → 403 literal *"No cuenta con permisos para realizar esta acción"* para anónimos y médicos; sin ruta pública `/register` en el FrontEnd *(25/12)* |
-| HU13 | Log de auditoría con **diff** de ediciones del médico | Tabla `audit_log` + diff campo a campo en `PUT /fhir` (tolerante a fallos) + historial "🕘 Historial de cambios" |
+| HU13 | Log de auditoría con **diff** de ediciones del médico | Tabla `audit_log` + diff campo a campo en `PUT /fhir` (tolerante a fallos) + historial "Historial de cambios" |
 | HU20 | Bloquear guardado con campos obligatorios vacíos | Botón **"Guardar y Confirmar"** valida motivo/diagnóstico/tratamiento → *"Campos pendientes: ..." (server + cliente)* |
 | HU21 | Marcar cada sección como revisada antes de guardar | Checkboxes **Anamnesis · Diagnóstico · Tratamiento** + *"Debe revisar todas las secciones antes de guardar"* |
 | HU24 | Módulo de auditoría de accesos (usuario/fecha/acción) | Tabla `access_log` + `GET /auth/access-log` (solo admin) con **filtro de fechas `desde`/`hasta` en el servidor** (antes del `limit(100)`, fronteras UTC) y panel con "Buscar" que consulta la API *(25/12)* |
@@ -71,19 +71,19 @@
 | HU26 | Historia guardada como borrador | `Historia.status`: `borrador → revision → confirmada`; si existe borrador local `scribemed_borrador_<id>` sin confirmar aparece el botón **"Restaurar borrador"** *(25/12)* |
 | HU27 | Recuperación de registros no sincronizados (offline) | `confirmar()` con error de red guarda `scribemed_pendiente_*` y el dashboard ofrece **"Sincronizar"** con reintento y literal *"No fue posible sincronizar el registro pendiente, intente más tarde"* *(25/12)* |
 | HU29 | Panel de **métricas de IA** para el admin | `GET /admin/metricas` (entidades por etiqueta, ediciones, tiempos, volumen) + página `/admin` con tarjetas y tiempos reales de transcripción/generación; estado vacío cuando no hay datos (H7, 29/12) |
-| HU28 | **Exportar archivo JSON/FHIR** (descarga) | Botón **⬇ Descargar .json** en pestaña FHIR (valida JSON antes de descargar; literal *"No fue posible generar el archivo JSON"* sin sufijos; E2E verifica archivo) *(25/12)* |
-| HU11 | Edición por campo con "Aplicar" y validación "Diagnóstico no vacío" | ✏️ por campo en pestaña Historia → `PUT /historias/{id}/contenido` (whitelist, FHIR reconstruido, 400 literal *"El campo Diagnóstico no puede estar en blanco"*) + 9 tests + E2E |
-| HU12 | Guardado + respaldo en caché local si falla la red | Guardado ✅ + **caché offline**: `confirmar()` con error de red guarda en `localStorage` con mensaje literal *"Error de red: La historia se ha guardado localmente, intente sincronizar más tarde"* + E2E con `route.abort()`; fallo de `localStorage` → *"Error de red: no se pudo guardar la historia ni localmente, verifique su conexión e intente nuevamente"* (H4: solo se afirma el guardado local si ocurrió, 29/12) |
-| HU22 | Advertencia de información de **baja confianza** | **3 señales**: ① confianza ASR (`avg_logprob` → `consultas.confianza_asr`, banner si < -1.0) ② `"dudas"` del LLM → banner de revisión manual ③ `confianza` por origen de entidad (regla=alta, NER=baja) → chips ⚠ + 7 tests |
+| HU28 | **Exportar archivo JSON/FHIR** (descarga) | Botón **Descargar .json** en pestaña FHIR (valida JSON antes de descargar; literal *"No fue posible generar el archivo JSON"* sin sufijos; E2E verifica archivo) *(25/12)* |
+| HU11 | Edición por campo con "Aplicar" y validación "Diagnóstico no vacío" | Edición por campo en pestaña Historia → `PUT /historias/{id}/contenido` (whitelist, FHIR reconstruido, 400 literal *"El campo Diagnóstico no puede estar en blanco"*) + 9 tests + E2E |
+| HU12 | Guardado + respaldo en caché local si falla la red | Guardado + **caché offline**: `confirmar()` con error de red guarda en `localStorage` con mensaje literal *"Error de red: La historia se ha guardado localmente, intente sincronizar más tarde"* + E2E con `route.abort()`; fallo de `localStorage` → *"Error de red: no se pudo guardar la historia ni localmente, verifique su conexión e intente nuevamente"* (H4: solo se afirma el guardado local si ocurrió, 29/12) |
+| HU22 | Advertencia de información de **baja confianza** | **3 señales**: ① confianza ASR (`avg_logprob` → `consultas.confianza_asr`, banner si < -1.0) ② `"dudas"` del LLM → banner de revisión manual ③ `confianza` por origen de entidad (regla=alta, NER=baja) → chips de alerta + 7 tests |
 | HU30 | Copia de seguridad **automática programada** | `backup_frecuencia_dias` configurable en `/admin/config`, verificación programada (`backup.verificar_programado`) que reprograma según la frecuencia, log `system_log` de éxitos/fallos + respaldo manual por consulta a Drive *(25/12)* |
 
-### ⚠️ Parciales (1/30)
+### Parciales (1/30)
 
 | HU | Requisito | Qué falta |
 |----|-----------|-----------|
 | HU08 | Timeout LLM configurable (~20s) con aviso de reintento | Timeout actual 300 s (más permisivo porque Qwen tarda ~22.5 s en caliente; documentado). El aviso de reintento **sí** está: literal 504 del backend + botón "Reintentar" con contador HU19 *(25/12)* |
 
-### ❌ No cumplidas (0/30)
+### No cumplidas (0/30)
 
 Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 
@@ -95,11 +95,11 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 
 | Épica | Estado |
 |-------|--------|
-| EP-01 Captura y gestión de la interacción (voz) | ✅ (HU01–05, HU16, HU18) |
-| EP-02 Procesamiento y estructuración IA | ✅ (HU06–10) |
-| EP-03 Interfaz de validación y gestión clínica | ✅ (**HU11 edición por campo**, **HU12 caché offline**, **HU22 3 señales de baja confianza** — HU13/20/21 ✅; todo cerrado 20/12) |
-| EP-04 Reportabilidad y mejora continua | ✅ (PDF ✅, **WER 5.3% ✅**, **F1 100% ✅**, **panel de métricas admin HU29 ✅** — ver `METRICAS.md`) |
-| EP-05 Seguridad, privacidad y administración | ✅ (JWT+roles+borrado ✅, auditoría de ediciones HU13 ✅, **auditoría de accesos HU24 con filtro servidor ✅**, **HU25 política de purga ✅**, **HU30 respaldo programado ✅**, registro solo-admin ✅) |
+| EP-01 Captura y gestión de la interacción (voz) | Si (HU01–05, HU16, HU18) |
+| EP-02 Procesamiento y estructuración IA | Si (HU06–10) |
+| EP-03 Interfaz de validación y gestión clínica | Si (**HU11 edición por campo**, **HU12 caché offline**, **HU22 3 señales de baja confianza** — HU13/20/21 cumplidas; todo cerrado 20/12) |
+| EP-04 Reportabilidad y mejora continua | Si (PDF, **WER 5.3%**, **F1 100%**, **panel de métricas admin HU29** — ver `METRICAS.md`) |
+| EP-05 Seguridad, privacidad y administración | Si (JWT+roles+borrado, auditoría de ediciones HU13, **auditoría de accesos HU24 con filtro servidor**, **HU25 política de purga**, **HU30 respaldo programado**, registro solo-admin) |
 
 **Exclusiones — todas respetadas**: sin diagnóstico automático (la historia es borrador con disclaimer de validación profesional), sin app nativa móvil, sin hardware especializado.
 
@@ -109,55 +109,55 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 
 | Métrica | Fórmula tesis | Estado |
 |---------|---------------|--------|
-| Cumplimiento del cronograma | actividades a tiempo / total | ⚠️ Hitos originales oct–dic; ejecución real 18–25/12 |
-| Cumplimiento de HU | HU aceptadas / 30 | ✅ **97% pleno / 100% con parciales** *(Prioridad 6, 25/12)* |
-| WER transcripción ASR | sust+ins+del / palabras | ✅ **5.3%** (12/228, 5 clips TTS Sabina es-MX, `scripts/wer/`) — objetivo <15% |
-| F1-score NER | 2·P·R/(P+R) | ✅ **100.0%** (31/31; 82.4% antes de ampliar vocabulario) — objetivo >85% |
-| Completitud del registro | campos completos / obligatorios × 100 | ✅ **calculada en el panel** (`GET /admin/metricas` → `calidad.completitud_registro_pct`, tarjeta "Calidad del registro") *(28/12)* |
-| Tasa de corrección médica | campos editados / generados × 100 | ✅ **calculada en el panel** (`calidad.tasa_correccion_pct`; numerador `audit_log`, denominador campos con valor de las historias) *(28/12)* |
-| Tiempo promedio de procesamiento | suma tiempos / consultas | ✅ **medido**: audio 1.4s/14s · historia **22.5s** (caliente) |
-| SUS usabilidad | encuesta a médicos | ❌ **no aplica aún** (requiere pruebas con médicos) |
+| Cumplimiento del cronograma | actividades a tiempo / total | Hitos originales oct–dic; ejecución real 18–25/12 |
+| Cumplimiento de HU | HU aceptadas / 30 | Si **97% pleno / 100% con parciales** *(Prioridad 6, 25/12)* |
+| WER transcripción ASR | sust+ins+del / palabras | Si **5.3%** (12/228, 5 clips TTS Sabina es-MX, `scripts/wer/`) — objetivo <15% |
+| F1-score NER | 2·P·R/(P+R) | Si **100.0%** (31/31; 82.4% antes de ampliar vocabulario) — objetivo >85% |
+| Completitud del registro | campos completos / obligatorios × 100 | Si **calculada en el panel** (`GET /admin/metricas` → `calidad.completitud_registro_pct`, tarjeta "Calidad del registro") *(28/12)* |
+| Tasa de corrección médica | campos editados / generados × 100 | Si **calculada en el panel** (`calidad.tasa_correccion_pct`; numerador `audit_log`, denominador campos con valor de las historias) *(28/12)* |
+| Tiempo promedio de procesamiento | suma tiempos / consultas | Si **medido**: audio 1.4s/14s · historia **22.5s** (caliente) |
+| SUS usabilidad | encuesta a médicos | **No aplica aún** (requiere pruebas con médicos) |
 
 ---
 
 ## 6. Desviaciones documentadas (requieren ADR o nota en tesis)
 
-1. **Node.js → FastAPI** como API Gateway único (Python) — ✅ documentado en **ADR-0006**
-2. **Microservicios → monolito modular** `ai/` — ✅ documentado en **ADR-0006**
-3. **Llama 3 → Qwen2.5 14B** — ✅ documentado en **ADR-0005** con benchmarks
-4. **Docker parcial** (solo PostgreSQL) — ✅ documentado en **ADR-0006**; containerizar queda como mejora
+1. **Node.js → FastAPI** como API Gateway único (Python) — documentado en **ADR-0006**
+2. **Microservicios → monolito modular** `ai/` — documentado en **ADR-0006**
+3. **Llama 3 → Qwen2.5 14B** — documentado en **ADR-0005** con benchmarks
+4. **Docker parcial** (solo PostgreSQL) — documentado en **ADR-0006**; containerizar queda como mejora
 5. **Timeout LLM 180 s** (no ~20 s de la tesis; primer token a 20 s) — coherente con Qwen2.5 (~22.5 s en caliente); aviso de reintento con literal 504 y botón "Reintentar" *(nota 25/12; H5 cerrado como desviación 29/12)*
 
 ---
 
 ## 7. Pendientes priorizados (esfuerzo vs impacto en la tesis)
 
-### ✅ Cerrados el 19/12/2026 (quick wins)
+### Cerrados el 19/12/2026 (quick wins)
 - ~~HU17 consentimiento informado~~ — **hecho** (checkbox + columna BD + 409 backend + E2E)
 - ~~HU23 `require_role()`~~ — **hecho** (escritura clínica restringida + admin protegido en `/register` + 6 tests)
 - ~~HU28 descarga JSON/FHIR~~ — **hecho** (botón + verificación E2E)
 - ~~OE5 PLAN-CONTINUIDAD.md~~ — **hecho** (documento entregable)
 - ~~ADR-0006 desviaciones~~ — **hecho** (Node.js/microservicios/Docker)
 
-### ✅ Cerrados el 19/12/2026 (validación clínica + auditoría + métricas)
+### Cerrados el 19/12/2026 (validación clínica + auditoría + métricas)
 - ~~HU20 campos obligatorios~~ — **hecho** (`POST /historias/{id}/confirmar` + botón "Guardar y Confirmar" + 4 tests + E2E)
 - ~~HU21 secciones revisadas~~ — **hecho** (checkboxes Anamnesis/Diagnóstico/Tratamiento + mensaje literal + columna `secciones_revisadas` + E2E)
 - ~~HU13 auditoría con diff~~ — **hecho** (tabla `audit_log` + diff campo a campo tolerante a fallos + "Historial de cambios" + 4 tests)
 - ~~WER OE4~~ — **hecho** = **5.3%** (`scripts/wer/`: 5 clips TTS + medidor con el módulo productivo)
-- ~~F1 NER OE4~~ — **hecho** = **100%** (gold revisado con el usuario: 31 entidades; primera medición 82.4% → ampliación de vocabulario en `extractor.py`) → **OE4 ✅**
+- ~~F1 NER OE4~~ — **hecho** = **100%** (gold revisado con el usuario: 31 entidades; primera medición 82.4% → ampliación de vocabulario en `extractor.py`) → **OE4 cerrado**
 - ~~Quitar welcome de Angular~~ — **hecho** (`app.html` = solo `<router-outlet/>`, build limpio)
 
-### ✅ Cerrados el 20/12/2026 (auditoría de accesos + panel admin)
+### Cerrados el 20/12/2026 (auditoría de accesos + panel admin)
 - ~~HU24 auditoría de accesos~~ — **hecho** (tabla `access_log` + registro login/fallido/registro + `GET /auth/access-log` solo admin + tabla en panel + 4 tests)
 - ~~HU29 panel de métricas IA~~ — **hecho** (`GET /admin/metricas` + página `/admin` con guard de rol + columnas de tiempo real en consultas/historias + 3 tests)
 - ~~E2E panel admin~~ — **hecho** (3.er test Playwright: métricas + accesos + redirección de no-admins)
 
-### ✅ Cerrados el 20/12/2026 (Opción C: HU11 + HU22 + HU12 → EP-03 ✅)
-- ~~HU11 edición por campo~~ — **hecho** (`PUT /historias/{id}/contenido` con whitelist + obligatorios con 400 literal + FHIR reconstruido + desmarca sección HU21 + diff HU13 + ✏️ con Aplicar/Cancelar + 9 tests + E2E)
-- ~~HU22 señales de baja confianza~~ — **hecho** (① `confianza_asr` con banner < -1.0 ② campo `dudas` del LLM con banner de revisión ③ `confianza` por origen de entidad con chips ⚠ + 7 tests)
+### Cerrados el 20/12/2026 (Opción C: HU11 + HU22 + HU12 → EP-03)
+- ~~HU11 edición por campo~~ — **hecho** (`PUT /historias/{id}/contenido` con whitelist + obligatorios con 400 literal + FHIR reconstruido + desmarca sección HU21 + diff HU13 + edición con Aplicar/Cancelar + 9 tests + E2E)
+- ~~HU22 señales de baja confianza~~ — **hecho** (① `confianza_asr` con banner < -1.0 ② campo `dudas` del LLM con banner de revisión ③ `confianza` por origen de entidad con chips de alerta + 7 tests)
 - ~~HU12 caché offline~~ — **hecho** (`confirmar()` con error de red → `localStorage` + literal de sincronización; E2E con `route.abort()` verifica guardado y limpieza)
 
-### ✅ Cerrados el 25/12/2026 (Prioridad 6 — re-auditoría Spec + Standards + UX)
+### Cerrados el 25/12/2026 (Prioridad 6 — re-auditoría Spec + Standards + UX)
 - ~~HU03 aviso de voz~~ — **hecho**: transcripción vacía → `status='pendiente'` + **422** literal *"No se detectó voz humana en la grabación, por favor intente nuevamente"* (`consultas.py`)
 - ~~HU16/HU02 flujo de grabación~~ — **hecho**: paso 1 con botón **"Continuar"** (crea paciente/consulta sin audio) + paso 2 con **"Iniciar grabación"** vía `iniciarAudio()` y literal de permisos de micrófono
 - ~~HU09 filtro de ruido~~ — **hecho**: regla 7 en `SYSTEM_PROMPT`
@@ -176,7 +176,7 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 - ~~D1/D2 estándares~~ — **hecho**: MATRIZ actualizada (este documento), README FrontEnd sin registro público y con servicios D3, README BackEnd con nota de registro solo-admin
 - **Recuentos**: **83 tests unitarios** (81 + 2 nuevos: filtro HU24 y purga de huérfanos HU05) + **5 E2E Playwright**
 
-### ✅ Cerrados el 28/12/2026 (Prioridad 7 — re-auditoría Spec: Tabla 10, R01, HU10/HU17)
+### Cerrados el 28/12/2026 (Prioridad 7 — re-auditoría Spec: Tabla 10, R01, HU10/HU17)
 - ~~M1 completitud del registro~~ — **hecho**: `GET /admin/metricas` → `calidad.completitud_registro_pct` (campos obligatorios HU20 con valor / total × 100) + tarjeta "Calidad del registro" en `/admin`
 - ~~M2 tasa de corrección médica~~ — **hecho**: `calidad.tasa_correccion_pct` (hojas del diff de `audit_log` / campos clínicos con valor de las historias × 100) + tarjeta en `/admin`
 - ~~M3/R01 corrección de la transcripción~~ — **hecho**: `PATCH /consultas/{id}/transcripcion` (medico/admin; vacío → 400; `pendiente` → `transcrita`) + botón **"Editar transcripción"** en la pestaña Transcripción con Aplicar/Cancelar y refresco de entidades NER
@@ -192,7 +192,7 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 - ~~UX M6 tablas sin paginar~~ — **hecho**: paginación en bloques de 50 con contador "Mostrando X de Y" + **"Mostrar más"** en `/pacientes` (509 filas), accesos y usuarios de `/admin` (755); listas ordenadas con lo más reciente primero
 - **Recuentos**: **91 tests unitarios** (83 + 8 nuevos en `test_prioridad7.py`) + **5 E2E Playwright**
 
-### ✅ Cerrados el 29/12/2026 (Fase final pre-sustentación: Fases 1–5)
+### Cerrados el 29/12/2026 (Fase final pre-sustentación: Fases 1–5)
 - ~~Fase 1 contraseña~~ — **hecho**: toggle "Mostrar/contraseña" en **Login** y en **Crear usuario** (`/admin`) con `aria-pressed` + assert E2E
 - ~~Fase 2 UX G1–G7~~ — **hecho**: G1 tildes · G2 aviso de consentimiento en tono informativo (literal HU17) · G3 rol "Médico"/"Administrador" · G4 cajón móvil con botón de cierre interno · G5 `.alert-error` global (una sola fuente) · G6 "Nueva consulta" sin duplicar en el panel · G7 aviso "Se reutilizó el paciente existente con ese DNI"
 - ~~Fase 3 W3C/WCAG 2.2 AA~~ — **hecho**: `axe-core` + `e2e/accesibilidad.spec.ts` (login, 4 pantallas admin, reflow 320 px) → **0 violaciones**; fixes de contraste `--ink-500`, skip-link + `<main id="contenido-principal" tabindex="-1">`, `role="alert"` en errores condicionales de 6 componentes; doc `ACCESIBILIDAD-W3C.md`
@@ -205,7 +205,7 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 - **Recuentos**: **94 tests unitarios** + **8 E2E Playwright** (5 funcionales + 3 accesibilidad) · triada verde (build limpio · pytest 94/94 · E2E 8/8)
 - **Veredicto final code-review (30/12/2026)** — eje **Standards**: 2 hallazgos menores corregidos en el acto (conteos "91→94" en README BackEnd, alias `GET /v1/models` para el probe externo); sin violaciones de estándares documentados ni smells nuevos en el delta. Eje **Spec**: sin hallazgos nuevos — 30 HUs cumplidas o con desviación documentada (H5/H6/H9, HU08) y scope creep aceptado en §8. *Revisión ejecutada inline por el agente principal (la cuota de sub-agentes estaba agotada), apoyada en las auditorías de 21/12, 25/12, 27/12 y 28/12.*
 
-### 🟢 Baja prioridad
+### Baja prioridad
 1. HU08 timeout ~20 s (hoy 300 s, documentado en ADR/§6.5) · Docker completo · SUS con médicos reales · validación móvil (app responsiva parcial)
 
 ---
@@ -221,7 +221,7 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 | 3 | **Búsqueda por DNI** | Buscador de `/pacientes` por nombre/apellido/**DNI** (HU14) + assert E2E con DNI `12345678` |
 | 4 | **Métrica de Volumen** | Bloque `volumen` en `GET /admin/metricas` (consultas/historias/pacientes) + tarjetas en `/admin` (HU29) |
 | 5 | **Respaldo manual a Google Drive** | `POST /consultas/{id}/backup` + botón `backupDrive()` en la pestaña FHIR/PDF (503 explícito sin credenciales) |
-| 6 | **Chips de dudas (HU22)** | `confianza_asr` (banner), campo `dudas` del LLM (banner de revisión) y `confianza` por entidad (chips ⚠ alta/baja) |
+| 6 | **Chips de dudas (HU22)** | `confianza_asr` (banner), campo `dudas` del LLM (banner de revisión) y `confianza` por entidad (chips de alerta alta/baja) |
 | 7 | **Dashboard agrupado** | 2.ª consulta de paciente existente reutiliza el paciente + aviso *"Se reutilizó el paciente existente con ese DNI"* (G7) |
 | 8 | **Benchmark de 9 modelos LLM** | `scripts/bench_llm.py` + `scripts/bench_ctx.py` → resultados en **ADR-0005** (Qwen2.5 superó a Llama 3.1-8B en español médico) |
 
