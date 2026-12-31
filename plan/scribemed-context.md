@@ -256,7 +256,7 @@ Contiene: stack, pipeline, estructura de carpetas de los 3 repos, cronograma de 
 ### Sprints 1 al 6 + cierre de brechas + validacion clinica + Opcion C: COMPLETADOS (18-20/12/2026)
 Ver seccion 4. El proyecto esta funcional de punta a punta:
 - Flujo completo E2E verificado con Playwright (4/4): registro -> consentimiento -> grabar/transcribir -> NER -> historia (RAG+Qwen) -> FHIR -> **edicion por campo (HU11)** -> **confirmar (HU20/21)** con **cache offline (HU12)** -> PDF + descarga JSON + **panel admin (HU24/HU29)** + buscador pacientes + **2a consulta de paciente existente y agrupacion por paciente**
-- **60 tests unitarios** + 4 E2E en verde (recuentos de esa fecha; hoy 94/94 + 8/8)
+- **60 tests unitarios** + 4 E2E en verde (recuentos de esa fecha; hoy 107/107 + 8/8)
 - Documentacion: README, GLOSSARY, 6 ADRs, GUIA-USUARIO, MATRIZ-TRAZABILIDAD, **METRICAS.md (WER 5.3% + F1 100% + senales HU22)**, PLAN-CONTINUIDAD (OE5), plan/
 - Cumplimiento HU: **97% pleno (29/30)**, 100% con parciales, 98% ponderado; sin HUs incumplidas; **EP-03 y EP-05** *(Prioridad 6, 25/12)*
 
@@ -421,11 +421,21 @@ Plan aprobado por el usuario ("aprueba, ejecuta"): 3 bloques (cosmeticos + scope
 - **Infra del dia**: Docker Desktop caido (cambio de dia) -> reiniciado; `scribemed-db` healthy; uvicorn relanzado.
 - **Triada final**: pytest **94/94** · `ng build` limpio · E2E **8/8**. Commit final de docs: Documentation `90c5563` ("actualizacion de documentacion", sin emojis en todos los .md).
 
+### Fase de cierre pre-sustentacion (bloques 1-4) - completada 31/12/2026
+
+Plan aprobado por el usuario (bloques 1-4 + anotaciones; informe PDF intocado). Triada tras cada bloque:
+
+- **Bloque 1 (BackEnd)**: NER secciones (`doc._.sections`, typo ANTECEDENTES, tildes) · PDF HU10 con contenido `{"resumen": ...}` · altas de pacientes/consultas/historias con rol medico/admin (HU23) · JWT sin secreto por defecto (validator) · `LIMIT 10000` en `GET /pacientes` (los tests acumulan +1000 pacientes y rompian la E2E). Commit BE `787948a`.
+- **Bloque 2 (FrontEnd)**: botones "Revisar, confirmar y exportar" y "Abrir consulta" en el asistente · salida del sidebar con confirmacion si hay grabacion en curso · `AudioService.reset()` detiene el recorder y libera el stream · banner de baja confianza ASR + chips HU22 + edicion completa de la transcripcion (paso 4) · interceptor 401 -> `logout()` · `shared/estados.ts` traduce todos los estados · borrador de localStorage limpiado al confirmar · `accesosError()` aislado en /admin + botones "Limpiar" · audit HU13 con `username` (join con User) · menores: "Ver todas las consultas", orden de pacientes sin `.reverse()`, paso resaltado durante "Transcribiendo…", boton "Volver al panel" en el paso 1, topbar `/pacientes` -> "Historial de Consultas" (M4). Commits FE (fluidez) y BE `a248b5c`.
+- **Bloque 3 (BackEnd)**: `PUT /historias/{id}/fhir` sincroniza `contenido` (`contenido_desde_bundle` en `mapper.py`; antecedentes/dudas conservan valor) · M2 excluye los diffs anidados del Bundle FHIR de la tasa de correccion · `rag_context` persistido (columna JSONB + migracion ligera en `init_db`) · comentario del doble timeout HU08 en `ai/llm/client.py`. Commit BE `5384572`.
+- **Bloque 4 (docs)**: MATRIZ correcciones factuales: ruta `ai/pipeline/generate.py` (antes `core/generate.py`) · HU08 "180 s total / 20 s al primer token" (antes "300 s", 2 apariciones) · HU28 boton **"Exportar JSON/FHIR"** · fila responsivo con E2E 375 px + reflow 320 px · §8 fila y guion #7 "Dashboard agrupado" con evidencia del agrupado del panel · fecha 31/12. Bitacora `scribemed-auditoria-fases.md`: pendientes del informe PDF (Backlog pág. 158, desviaciones ADR, cronograma, SUS, informe Ley 29733) + items fuera de plan (consultas huerfanas HU16/HU17, rol `enfermeria` sin formulario en /admin, HU20 valida `"[]"` como no vacio).
+- **Triada final**: pytest **107/107** · `ng build` limpio · E2E **8/8**.
+
 ### Estado final
 
-1. ~~Prioridad 1 — literales~~ · 2. ~~Prioridad 2 — HU08 + HU27~~ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ · 4. ~~Prioridad 4 — HU25/26/30/23~~ · 5. ~~Prioridad 5 — Standards~~ · 6. ~~Prioridad 6 — re-auditoria Spec/Standards/UX~~ · 7. ~~Prioridad 7 — bloque de sustentacion~~ · 8. ~~Fase final pre-sustentacion (Fases 1-5)~~ · 9. ~~Cierre plan v2: cosméticos B1-B3 + scope creep como valor agregado + code-review final~~.
-- **Plan aprobado completo.** Triada verde: pytest **94/94** · `ng build` limpio · E2E **8/8**.
-- **Backlog restante**: HU08 parcial (timeout, desviacion documentada) · SUS pendiente (requiere medicos reales). Cerrados el 30/12: cosméticos B1-B3 (favicon SVG, `medico_nombre`, alias `/health` + `/v1/models`) y scope creep documentado como valor agregado (MATRIZ seccion 8).
+1. ~~Prioridad 1 — literales~~ · 2. ~~Prioridad 2 — HU08 + HU27~~ · 3. ~~Prioridad 3 — HU04/16/18/19/24/29~~ · 4. ~~Prioridad 4 — HU25/26/30/23~~ · 5. ~~Prioridad 5 — Standards~~ · 6. ~~Prioridad 6 — re-auditoria Spec/Standards/UX~~ · 7. ~~Prioridad 7 — bloque de sustentacion~~ · 8. ~~Fase final pre-sustentacion (Fases 1-5)~~ · 9. ~~Cierre plan v2: cosméticos B1-B3 + scope creep como valor agregado + code-review final~~ · 10. ~~Cierre pre-sustentación bloques 1-4 (31/12)~~.
+- **Plan aprobado completo.** Triada verde: pytest **107/107** · `ng build` limpio · E2E **8/8**.
+- **Backlog restante**: HU08 parcial (timeout, desviacion documentada) · SUS pendiente (requiere medicos reales) · pendientes del informe PDF (Backlog pág. 158, desviaciones ADR, cronograma — anotados en la bitacora, PDF intocado) · items fuera de plan anotados (consultas huerfanas, rol `enfermeria` sin formulario, HU20 `"[]"`). Cerrados el 30/12: cosméticos B1-B3 y scope creep como valor agregado (MATRIZ §8).
 
 ---
 

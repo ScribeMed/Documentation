@@ -1,6 +1,6 @@
 # ScribeMed — Matriz de Trazabilidad: Tesis ↔ Implementación
 
-- **Fecha**: 19/12/2026 · **Última actualización**: 29/12/2026 (Fase final pre-sustentación: botón contraseña, UX G1–G7, WCAG 2.2 AA, Spec H3–H13, Standards A/B)
+- **Fecha**: 19/12/2026 · **Última actualización**: 31/12/2026 (cierre pre-sustentación: correcciones factuales ruta generate.py, timeout HU08, botón HU28, responsivo, §8#7)
 - **Fuente**: `TI_Jave_Alejandro_Espinoza_Kevin.docx` (objetivos, 30 HU, épicas, cronograma, métricas, exclusiones)
 - **Leyenda**: Cumplido · Parcial · No cumplido
 
@@ -13,7 +13,7 @@
 | **OG**: App web NLP para registro de información médica en consultas ambulatorias (Lima) | Si | Sistema completo: grabar → transcribir → estructurar → exportar |
 | **OE1**: Analizar técnicas, modelos y herramientas de NLP | Si | Benchmark de 9 modelos LLM (`scripts/bench_llm.py`, `bench_ctx.py`), ADR-0005 |
 | **OE2**: Diseñar app que identifique/extraiga síntomas, diagnósticos, tratamientos | Si | NER medspacy (~140 términos) + LLM con prompt anti-alucinación + resaltado en UI |
-| **OE3**: Desarrollar con pruebas de concepto | Si | **94 tests unitarios + 8 E2E Playwright** (5 funcionales + 3 accesibilidad WCAG) + E2E manual del pipeline completo |
+| **OE3**: Desarrollar con pruebas de concepto | Si | **107 tests unitarios + 8 E2E Playwright** (5 funcionales + 3 accesibilidad WCAG) + E2E manual del pipeline completo |
 | **OE4**: Validar que extraiga y estructure correctamente (con métricas) | Si | **WER = 5.3%** y **F1 NER = 100%** (primera medición 82.4%) en `METRICAS.md`; SUS documentado como no aplica aún (requiere médicos) |
 | **OE5**: Elaborar plan de continuidad (soporte/mantenimiento) | Si | `Documentation/PLAN-CONTINUIDAD.md` (monitoreo, respaldos, incidentes, roles) |
 
@@ -38,7 +38,7 @@
 | **PDF** de historia clínica | ReportLab A4 (paciente + secciones + resumen FHIR) | Si |
 | **Edición manual** por el médico | Edición por campo en pestaña Historia (HU11) + JSON FHIR completo editable con validación en vivo (Guardar/Restaurar) | Si |
 | Metodología **SCRUM/Kanban** | 6 sprints (tesis: Sprint 0–3) — misma metodología, granularidad distinta | Si |
-| App **responsivo** | Layouts con grid/auto-fit; validado en desktop, no en móvil | Parcial |
+| App **responsivo** | Layouts con grid/auto-fit; validado en desktop y a 375 px (E2E `layout responsive: sidebar como drawer y sin desborde`) + reflow 320 px con axe-core; sin prueba en dispositivo físico | Parcial |
 
 ---
 
@@ -54,7 +54,7 @@
 | HU05 | **Borrado garantizado de audio temporal** | `finally: tmp_path.unlink(missing_ok=True)` + **verificación `exists()` post-borrado con log** (criterio "verifica internamente", *H11, 29/12*) + si el `unlink` falla el archivo se marca `*.huerfano` y el tick de mantenimiento (300 s) lo purga con `purge.purgar_huerfanos()` — más fuerte que el cron de la tesis *(25/12)* |
 | HU06 | NER devuelve JSON categorizado; 0 entidades no rompe el flujo | `GET /entidades`; consulta 2 (ruido) → 0 entidades OK |
 | HU07 | Resaltado visual de entidades con colores | `<span class="ent-...">` + leyenda de chips; entidades fuera de rango se omiten |
-| HU09 | Filtrado de ruido conversacional | **Regla 7** del `SYSTEM_PROMPT` en `core/generate.py`: saludos, agradecimientos y trivialidades se descartan antes de estructurar *(25/12)*. Escenario "campos vacíos para el médico": **desviación documentada H6** — la regla 2 prioriza placeholders válidos (HU20) y el editor HU11 permite vaciar campos *(29/12)* |
+| HU09 | Filtrado de ruido conversacional | **Regla 7** del `SYSTEM_PROMPT` en `ai/pipeline/generate.py`: saludos, agradecimientos y trivialidades se descartan antes de estructurar *(25/12)*. Escenario "campos vacíos para el médico": **desviación documentada H6** — la regla 2 prioriza placeholders válidos (HU20) y el editor HU11 permite vaciar campos *(29/12)* |
 | HU10 | Secciones en bloques/tarjetas etiquetadas | 8 tarjetas: motivo, síntomas, antecedentes, examen, **diagnóstico**, tratamiento, seguimiento, alergias; **encabezado `<h3>Anamnesis` explícito antes del motivo de consulta** (H13, 29/12); si el LLM responde en párrafo único (sin JSON de secciones) el backend guarda `{"resumen": texto}` y la vista muestra **"Resumen Clínico"** + aviso *"Formato de secciones no reconocido"* + botón **"Reintentar generación"** *(28/12, rama antes muerta)* |
 | HU14 | Buscar consultas por paciente con mensaje de vacío | `/pacientes` = **"Historial de Consultas"** con buscador (nombre/apellido/DNI), **Enter confirma la búsqueda**, **con una coincidencia única navega a la ficha del paciente con su tabla de consultas** (H3, 29/12) y sin coincidencias muestra *"No se encontraron consultas previas para el criterio de búsqueda ingresado"* *(25/12)* |
 | HU15 | PDF se genera y descarga; error notificado | `GET /consultas/{id}/pdf` + botón con mensaje de error (clase `error`, separada del éxito) |
@@ -71,7 +71,7 @@
 | HU26 | Historia guardada como borrador | `Historia.status`: `borrador → revision → confirmada`; si existe borrador local `scribemed_borrador_<id>` sin confirmar aparece el botón **"Restaurar borrador"** *(25/12)* |
 | HU27 | Recuperación de registros no sincronizados (offline) | `confirmar()` con error de red guarda `scribemed_pendiente_*` y el dashboard ofrece **"Sincronizar"** con reintento y literal *"No fue posible sincronizar el registro pendiente, intente más tarde"* *(25/12)* |
 | HU29 | Panel de **métricas de IA** para el admin | `GET /admin/metricas` (entidades por etiqueta, ediciones, tiempos, volumen) + página `/admin` con tarjetas y tiempos reales de transcripción/generación; estado vacío cuando no hay datos (H7, 29/12) |
-| HU28 | **Exportar archivo JSON/FHIR** (descarga) | Botón **Descargar .json** en pestaña FHIR (valida JSON antes de descargar; literal *"No fue posible generar el archivo JSON"* sin sufijos; E2E verifica archivo) *(25/12)* |
+| HU28 | **Exportar archivo JSON/FHIR** (descarga) | Botón **Exportar JSON/FHIR** en pestaña FHIR (valida JSON antes de descargar; literal *"No fue posible generar el archivo JSON"* sin sufijos; E2E verifica archivo) *(25/12)* |
 | HU11 | Edición por campo con "Aplicar" y validación "Diagnóstico no vacío" | Edición por campo en pestaña Historia → `PUT /historias/{id}/contenido` (whitelist, FHIR reconstruido, 400 literal *"El campo Diagnóstico no puede estar en blanco"*) + 9 tests + E2E |
 | HU12 | Guardado + respaldo en caché local si falla la red | Guardado + **caché offline**: `confirmar()` con error de red guarda en `localStorage` con mensaje literal *"Error de red: La historia se ha guardado localmente, intente sincronizar más tarde"* + E2E con `route.abort()`; fallo de `localStorage` → *"Error de red: no se pudo guardar la historia ni localmente, verifique su conexión e intente nuevamente"* (H4: solo se afirma el guardado local si ocurrió, 29/12) |
 | HU22 | Advertencia de información de **baja confianza** | **3 señales**: ① confianza ASR (`avg_logprob` → `consultas.confianza_asr`, banner si < -1.0) ② `"dudas"` del LLM → banner de revisión manual ③ `confianza` por origen de entidad (regla=alta, NER=baja) → chips de alerta + 7 tests |
@@ -81,7 +81,7 @@
 
 | HU | Requisito | Qué falta |
 |----|-----------|-----------|
-| HU08 | Timeout LLM configurable (~20s) con aviso de reintento | Timeout actual 300 s (más permisivo porque Qwen tarda ~22.5 s en caliente; documentado). El aviso de reintento **sí** está: literal 504 del backend + botón "Reintentar" con contador HU19 *(25/12)* |
+| HU08 | Timeout LLM configurable (~20s) con aviso de reintento | Timeout actual **180 s total / 20 s al primer token** (más permisivo porque Qwen tarda ~22.5 s en caliente; documentado). El aviso de reintento **sí** está: literal 504 del backend + botón "Reintentar" con contador HU19 *(25/12)* |
 
 ### No cumplidas (0/30)
 
@@ -206,7 +206,7 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 - **Veredicto final code-review (30/12/2026)** — eje **Standards**: 2 hallazgos menores corregidos en el acto (conteos "91→94" en README BackEnd, alias `GET /v1/models` para el probe externo); sin violaciones de estándares documentados ni smells nuevos en el delta. Eje **Spec**: sin hallazgos nuevos — 30 HUs cumplidas o con desviación documentada (H5/H6/H9, HU08) y scope creep aceptado en §8. *Revisión ejecutada inline por el agente principal (la cuota de sub-agentes estaba agotada), apoyada en las auditorías de 21/12, 25/12, 27/12 y 28/12.*
 
 ### Baja prioridad
-1. HU08 timeout ~20 s (hoy 300 s, documentado en ADR/§6.5) · Docker completo · SUS con médicos reales · validación móvil (app responsiva parcial)
+1. HU08 timeout ~20 s (hoy 180 s total / 20 s al primer token, documentado en ADR/§6.5) · Docker completo · SUS con médicos reales · validación móvil (app responsiva parcial)
 
 ---
 
@@ -222,7 +222,7 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 | 4 | **Métrica de Volumen** | Bloque `volumen` en `GET /admin/metricas` (consultas/historias/pacientes) + tarjetas en `/admin` (HU29) |
 | 5 | **Respaldo manual a Google Drive** | `POST /consultas/{id}/backup` + botón `backupDrive()` en la pestaña FHIR/PDF (503 explícito sin credenciales) |
 | 6 | **Chips de dudas (HU22)** | `confianza_asr` (banner), campo `dudas` del LLM (banner de revisión) y `confianza` por entidad (chips de alerta alta/baja) |
-| 7 | **Dashboard agrupado** | 2.ª consulta de paciente existente reutiliza el paciente + aviso *"Se reutilizó el paciente existente con ese DNI"* (G7) |
+| 7 | **Dashboard agrupado** | Panel **"Últimas consultas (agrupadas por paciente)"** (`dashboard.component.ts`) + 2.ª consulta de paciente existente reutiliza el paciente + aviso *"Se reutilizó el paciente existente con ese DNI"* (`grabacion.component.ts`, G7) |
 | 8 | **Benchmark de 9 modelos LLM** | `scripts/bench_llm.py` + `scripts/bench_ctx.py` → resultados en **ADR-0005** (Qwen2.5 superó a Llama 3.1-8B en español médico) |
 
 ### Guion de defensa (respuesta a *"esto no estaba en la tesis, ¿por qué está aquí?"*)
@@ -233,5 +233,5 @@ Ninguna HU queda incumplida. *(HU27 cerrada el 25/12; ver sección 7.)*
 4. **Métrica de Volumen.** Además de la calidad (Tabla 10), el panel admin muestra el volumen total de consultas/historias/pacientes para dimensionar la adopción real del sistema. Es una métrica **operativa** de gestión, no una métrica de la tesis.
 5. **Respaldo a Google Drive.** El PDF de la historia puede subirse manualmente a Drive como respaldo externo (complementa el backup programado HU30). Es opcional y se desactiva con 503 explícito si no hay credenciales — nunca interrumpe el flujo clínico.
 6. **Chips de dudas.** El HU22 pide "señales de baja confianza"; las materializamos en tres indicadores concretos —confianza ASR, dudas del LLM y origen de cada entidad— visibles antes de confirmar. Es la versión auditable y accionable del criterio.
-7. **Dashboard agrupado.** Crear una consulta con un DNI ya existente reutiliza el paciente y lo avisa explícitamente, evitando **duplicados del expediente** — precisamente el problema de fragmentación que motiva la tesis.
+7. **Dashboard agrupado.** El panel agrupa en **"Últimas consultas (agrupadas por paciente)"** las consultas de un mismo paciente, y crear una consulta con un DNI ya existente reutiliza el paciente y lo avisa explícitamente, evitando **duplicados del expediente** — precisamente el problema de fragmentación que motiva la tesis.
 8. **Benchmark de modelos.** Para elegir el LLM ejecutamos un benchmark de 9 modelos en español médico (calidad + latencia): Qwen2.5 14B superó a Llama 3.1-8B y quedó en ADR-0005. Da al OE1 **evidencia empírica** además de la revisión bibliográfica.

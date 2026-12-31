@@ -91,13 +91,32 @@ Plan aprobado "aprueba, ejecuta" (cosmeticos + scope creep + code-review final):
 - **Infra**: Docker Desktop habia caido con el cambio de dia -> reiniciado, `scribemed-db` healthy, uvicorn relanzado.
 - **Triada final**: pytest **94/94** · ng build limpio · E2E **8/8**. Commits: BackEnd `a8ab817` (alias `/v1/models` + tests + README 94), Documentation `8a3769d` (MATRIZ + esta bitacora + contextos) y `90c5563` ("actualizacion de documentacion").
 
+### Fase de cierre pre-sustentación (bloques 1-4) - COMPLETADA 31/12/2026
+Plan aprobado por el usuario (bloques 1-4 + anotaciones; informe PDF intocado). Triada tras cada bloque (build limpio · E2E 8/8 · pytest):
+- **Bloque 1 (BackEnd)**: NER secciones (`doc._.sections`, typo ANTECEDENTES, tildes) · PDF HU10 con contenido `{"resumen": ...}` · altas de pacientes/consultas/historias con rol medico/admin (HU23) · JWT sin secreto por defecto (validator) · `LIMIT 10000` en `GET /pacientes` (1006 pacientes acumulados por tests rompian la E2E). Commits BackEnd `787948a`.
+- **Bloque 2 (FrontEnd)**: botones "Revisar, confirmar y exportar" / "Abrir consulta" en el asistente · salida con confirmacion si hay grabacion en curso (sidebar) · `AudioService.reset()` libera el microfono · banner de baja confianza ASR + chips HU22 + edicion completa de la transcripcion en el paso 4 · interceptor 401 -> logout · traduccion de todos los estados · borrador de localStorage limpiado al confirmar · `accesosError()` aislado en /admin + botones "Limpiar" · auditoria HU13 con `username` (join User) · menores: "Ver todas las consultas", orden de pacientes (sin `.reverse()`), paso resaltado durante "Transcribiendo…", boton "Volver al panel" en el paso 1, topbar `/pacientes` -> "Historial de Consultas" (M4). Commits FrontEnd (fluidez) y BackEnd `a248b5c`.
+- **Bloque 3 (BackEnd)**: `PUT /historias/{id}/fhir` sincroniza `contenido` (`contenido_desde_bundle` en `mapper.py`) · M2 excluye diffs anidados del Bundle FHIR de la tasa de correccion · `rag_context` persistido (columna JSONB + migracion ligera) · comentario del doble timeout HU08 en `client.py`. Commit BackEnd `5384572`. pytest **107/107**.
+- **Bloque 4 (docs)**: MATRIZ correcciones factuales — ruta `ai/pipeline/generate.py` (antes `core/generate.py`) · HU08 "180 s total / 20 s al primer token" (antes "300 s", en las 2 apariciones) · HU28 boton **"Exportar JSON/FHIR"** · fila responsivo con E2E 375 px + reflow 320 px · §8 fila/guion #7 "Dashboard agrupado" con evidencia del agrupado del panel · fecha 31/12.
+
+### Pendientes del informe PDF (sin editar el PDF; anotados para la próxima edición)
+1. **Backlog pág. 158**: el Anexo "Product Backlog" muestra las 30 HU con estado "No se ha iniciado" (TOTAL 61), inconsistente con el estado real (29/30 cumplidas, 1 parcial). Debe actualizarse antes de sustentar.
+2. **Desviaciones ADR no reflejadas**: el informe describe Node.js + microservicios Python + Docker completo (pág. 35, Figura 6) y Llama 3 (págs. 31 y 176); la implementacion es FastAPI unico + paquete `ai/` + solo PostgreSQL containerizado + Qwen2.5 14B. Desviaciones documentadas en ADR-0006 (D1/D2/D3) y ADR-0005; el informe queda como diseno original sin nota de cambio.
+3. **Cronograma**: hitos del informe 25/08–07/12 (Tabla 3, pág. 51) vs ejecucion real 18–25/12 (MATRIZ §5); no hay registro de cumplimiento por hito que respalde la formula "actividades a tiempo / total" de la Tabla 10 (pág. 56).
+4. **SUS (OE4-I2, pág. 175)**: acta de conformidad de pruebas de usabilidad con escala SUS, Tabla 9 proc. 6 y entregable "Informe de resultados del piloto" (pág. 178) sin respaldo; METRICAS.md lo registra como "No aplica aún" (requiere medicos reales). Unico requisito de validacion formal sin evidencia.
+5. **Relacionado (OE5-I2, pág. 175)**: falta el "informe de auditoria de la Ley N.º 29733 y mapeo HL7-FHIR"; el mapeo existe en codigo (`ai/fhir/mapper.py`) pero el informe de auditoria no esta en `Documentation/`.
+
+### Items fuera de plan (solo anotados, sin ejecutar)
+- **Consultas huerfanas HU16/HU17**: el paso 1 "Continuar" crea paciente+consulta y el paso 2 puede abandonarse; quedan filas `pendiente` sin audio ni transcripcion que nadie limpia.
+- **Rol `enfermeria` sin formulario en /admin**: el rol existe en `core/security.py` y esta cubierto por tests (solo lectura), pero el formulario "Crear usuario" ofrece solo Medico/Administrador (`admin.component.ts`).
+- **Validacion HU20 con `"[]"`**: `confirmar_historia` valida `str(contenido.get(c) or "").strip()`, de modo que un campo con el literal `"[]"` pasa como no vacio.
+
 ### Fuera de alcance — documentado como valor agregado 29/12/2026
 RAG - editor FHIR - busqueda por DNI - metrica Volumen - backup Drive manual - chips de dudas - dashboard agrupado - benchmarks.
 → **Cerrado**: sección **"8. Valor agregado (fuera de alcance de la tesis)"** en MATRIZ-TRAZABILIDAD.md con tabla de evidencia + guion de defensa (1 parrafo por feature).
 
 ---
 
-Verificacion tras cada prioridad: ng build limpio - npx playwright test 8/8 - pytest tests/unit -q (94 en la version actual de la suite).
+Verificacion tras cada prioridad: ng build limpio - npx playwright test 8/8 - pytest tests/unit -q (107 en la version actual de la suite).
 Commits: FrontEnd y BackEnd feat:/fix: en develop - docs en Documentation (develop + main).
 
 Creado 21/12/2026. Ejecucion solo tras salir de modo Plan.
